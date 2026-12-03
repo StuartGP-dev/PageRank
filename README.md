@@ -10,9 +10,11 @@ Utiliser Python 3.12 et un JDK 17. Dans PowerShell, à la racine du dépôt, ada
 $env:JAVA_HOME = "$env:LOCALAPPDATA\Programs\Zulu17\zulu17.70.201-ca-jdk17.0.21.1-win_x64"
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+$env:PYSPARK_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$env:SPARK_LOCAL_IP = '127.0.0.1'
 python -m pip install -r requirements.txt
 ```
 
-Pour les sessions suivantes, définir `JAVA_HOME` et réactiver `.venv`. Si la stratégie PowerShell bloque l’activation, utiliser directement `.\.venv\Scripts\python.exe` à la place de `python`.
+Pour les sessions suivantes, réactiver `.venv` et redéfinir les trois variables de session. Si la stratégie PowerShell bloque l’activation, utiliser directement `.\.venv\Scripts\python.exe` à la place de `python`.
 
 Les dépôts pédagogiques sont conservés dans `references/`. Les données et les résultats locaux sont ignorés par Git. Google Cloud CLI (`gcloud`) servira aux futures expérimentations Dataproc.
