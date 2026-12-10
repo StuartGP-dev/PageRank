@@ -12,7 +12,7 @@ Le fichier [WikiLinkGraphs](https://zenodo.org/records/2539424) du 1er mars 2018
 
 Spark ne peut pas découper le fichier GZIP de 2,4 Go pour le lire en parallèle. Une seule tâche lit donc l’archive. Nous la convertissons une fois en plusieurs fichiers Parquet répartis sur 96 partitions. Les workers peuvent ensuite les lire simultanément.
 
-Le premier essai filtre les liens par `pmod(hash(source, destination), 10) = 0`. La sélection est reproductible sur les différents clusters. Nous recalculons ensuite les degrés sur cet échantillon de liens. Il contient 6 174 745 pages et 16 338 493 liens. Il comporte davantage de pages sans sortie que le graphe complet, car le filtre peut retirer tous les liens sortants d’une page.
+Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod(hash(source, destination), 10) = 0`. La sélection est reproductible sur les différents clusters. Nous recalculons ensuite les degrés sur cet échantillon de liens. Il contient 6 174 745 pages et 16 338 493 liens. Il comporte davantage de pages sans sortie que le graphe complet, car le filtre peut retirer tous les liens sortants d’une page.
 
 ## PageRank et PPR
 
@@ -92,9 +92,9 @@ En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exc
 
 ## Validation sur sept pages
 
-Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
+Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Les erreurs maximales mesurées sont de 2,78 × 10⁻¹⁷ en PR et de 5,55 × 10⁻¹⁷ en PPR. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
 
-Sur les quatre essais de 2018, nous avons aussi vérifié les 20 itérations de chaque algorithme. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 est de 4,25 × 10⁻¹² au plus.
+Sur les quatre essais de 2018, nous avons aussi vérifié les 20 itérations de chaque algorithme. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 reste inférieur à 4,25 × 10⁻¹².
 
 ## Performances sur Dataproc
 
