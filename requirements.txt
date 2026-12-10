@@ -2,3 +2,4 @@ pyspark==3.5.3
 networkx
 pytest
 scipy>=1.11
+matplotlib>=3.9,<4.0

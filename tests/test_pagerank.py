@@ -1,3 +1,5 @@
+
+import json
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,6 +18,9 @@ def test_pagerank():
     # Un doublon ne doit pas compter comme un second lien.
     rows = [(u, str(u), v, str(v)) for u, v in edges + [edges[0]]]
     spark = build_spark(4)
+
+    results = {}
+
     try:
         with TemporaryDirectory() as directory:
             spark.sparkContext.setCheckpointDir(directory)
@@ -37,9 +42,25 @@ def test_pagerank():
                 error = max(abs(actual[p] - expected[p]) for p in expected)
                 assert error < 1e-10, (seed, error)
                 assert len(metrics['iterations']) == ITERATIONS
+
+                # Conservation des résultats de validation PR et PPR.
+                mode = 'pr' if seed is None else 'ppr'
+                results[mode] = {
+                    **metrics,
+                    'max_error': error,
+                    'mass': sum(actual.values()),
+                    'passed': True
+                }
+
                 print(f'NetworkX OK (seed={seed}), erreur max={error:.3g}')
     finally:
         spark.stop()
+
+    # Sauvegarde des résultats de validation au format JSON.
+    output = Path(__file__).resolve().parents[1] / 'results' / 'tests' / 'networkx_validation.json'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(results, indent=2), encoding='utf-8')
+    print(f'Résultats sauvegardés : {output}')
 
 
 if __name__ == '__main__':
