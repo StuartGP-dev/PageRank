@@ -41,12 +41,13 @@ def test_pagerank():
                 assert error < 1e-10, (seed, error)
                 assert len(metrics['iterations']) == ITERATIONS
                 report['pr' if seed is None else 'ppr'] = {
-                    'seed_page': seed, 'max_absolute_error': error,
+                    'seed_page': seed, 'max_error': error,
+                    'mass': sum(actual.values()), 'passed': True,
                     'scores': [{'page': p, 'expected': expected[p], 'actual': actual[p],
                                 'absolute_error': abs(actual[p] - expected[p])}
                                for p in sorted(expected)], **metrics}
                 print(f'NetworkX OK (seed={seed}), erreur max={error:.3g}')
-            output = Path(__file__).resolve().parents[1] / 'results/networkx/comparison.json'
+            output = Path(__file__).resolve().parents[1] / 'results/tests/networkx_validation.json'
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     finally:

@@ -1,0 +1,84 @@
+Wikipedia 2018
+Données : 100%
+Nombre de workers : 6
+
+TOP 20 - PageRank classique
+
++------+------------------------------------------------+----------------+
+| Rang | Article                                        |          Score |
++------+------------------------------------------------+----------------+
+|    1 | United States                                  |   1.414883e-03 |
+|    2 | World War II                                   |   6.551009e-04 |
+|    3 | United Kingdom                                 |   6.187817e-04 |
+|    4 | Germany                                        |   5.575217e-04 |
+|    5 | The New York Times                             |   5.273064e-04 |
+|    6 | Association football                           |   5.261078e-04 |
+|    7 | List of sovereign states                       |   5.238665e-04 |
+|    8 | Race and ethnicity in the United States Census |   5.001767e-04 |
+|    9 | India                                          |   4.917293e-04 |
+|   10 | Canada                                         |   4.686603e-04 |
+|   11 | New York City                                  |   4.433851e-04 |
+|   12 | Animal                                         |   4.122546e-04 |
+|   13 | Catholic Church                                |   4.094745e-04 |
+|   14 | China                                          |   4.064273e-04 |
+|   15 | Australia                                      |   3.970956e-04 |
+|   16 | Italy                                          |   3.875544e-04 |
+|   17 | London                                         |   3.850095e-04 |
+|   18 | Japan                                          |   3.826858e-04 |
+|   19 | Russia                                         |   3.798282e-04 |
+|   20 | England                                        |   3.797292e-04 |
++------+------------------------------------------------+----------------+
+
+TOP 20 - Personalized PageRank - Nantes
+
++------+---------------------------------------------+----------------+
+| Rang | Article                                     |          Score |
++------+---------------------------------------------+----------------+
+|    1 | Nantes                                      |   1.521995e-01 |
+|    2 | Departments of France                       |   1.909146e-03 |
+|    3 | Communes of France                          |   1.690932e-03 |
+|    4 | Paris                                       |   1.221908e-03 |
+|    5 | World War II                                |   1.060605e-03 |
+|    6 | Loire-Atlantique                            |   1.046822e-03 |
+|    7 | Loire                                       |   1.039581e-03 |
+|    8 | United States                               |   1.037705e-03 |
+|    9 | Brittany                                    |   8.417610e-04 |
+|   10 | Pays de la Loire                            |   8.362211e-04 |
+|   11 | Germany                                     |   8.250646e-04 |
+|   12 | United Kingdom                              |   8.072891e-04 |
+|   13 | Communes of the Loire-Atlantique department |   7.648157e-04 |
+|   14 | Prefectures in France                       |   7.194758e-04 |
+|   15 | Italy                                       |   6.886994e-04 |
+|   16 | Marseille                                   |   6.807945e-04 |
+|   17 | Latin                                       |   6.647692e-04 |
+|   18 | Nantes Metropolis                           |   6.443723e-04 |
+|   19 | French Revolution                           |   6.377831e-04 |
+|   20 | Spain                                       |   5.994161e-04 |
++------+---------------------------------------------+----------------+
+
+TOP 20 - Rapport PPR/PR
+
++------+-----------------------------------+----------------+
+| Rang | Article                           |          Score |
++------+-----------------------------------+----------------+
+|    1 | Nantes                            |   1.406649e+04 |
+|    2 | Brittany (region)                 |   8.275604e+03 |
+|    3 | Château des Ducs de Bretagne      |   8.275604e+03 |
+|    4 | Ile de Nantes                     |   8.275604e+03 |
+|    5 | West France                       |   7.851294e+03 |
+|    6 | Passage Pommeraye                 |   7.820678e+03 |
+|    7 | Coupes de France                  |   7.751189e+03 |
+|    8 | Palais de la Bourse (Nantes)      |   7.512844e+03 |
+|    9 | Cantons of Nantes                 |   7.497734e+03 |
+|   10 | Paul-Louis Rossi                  |   7.317526e+03 |
+|   11 | Fouace                            |   7.118368e+03 |
+|   12 | Île de Nantes                     |   6.710942e+03 |
+|   13 | Tour Bretagne                     |   6.384734e+03 |
+|   14 | Johanna Rolland                   |   6.230246e+03 |
+|   15 | Order of the Ladies of the Cord   |   6.075492e+03 |
+|   16 | Estuaire (biennale)               |   6.070437e+03 |
+|   17 | A Little Tour in France           |   5.985762e+03 |
+|   18 | Timeline of Nantes                |   5.738074e+03 |
+|   19 | École de design Nantes Atlantique |   5.250950e+03 |
+|   20 | Piriac-sur-Mer                    |   5.241912e+03 |
++------+-----------------------------------+----------------+

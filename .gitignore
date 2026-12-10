@@ -1,13 +1,14 @@
 /references/
 /data/*
 !/data/.gitkeep
+*:Zone.Identifier
 /results/**
 !/results/**/
 !/results/**/.gitkeep
 !/results/*/*/*w/*/part-*.txt
-!/results/networkx/comparison.json
-!/results/figures/*.png
-*:Zone.Identifier
+!/results/*/*/*w/*/_SUCCESS
+!/results/*/*/top20.txt
+!/results/tests/networkx_validation.json
 
 .venv/
 venv/
