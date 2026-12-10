@@ -1,35 +1,35 @@
 # PageRank
 
-**Khalil MHEDHBI, Ilef MHABRECH, Yanis DABIN — M2 ATAL, Nantes Université**
+Khalil MHEDHBI, Ilef MHABRECH, Yanis DABIN — M2 ATAL, Nantes Université
 
 Large Scale Data Management, Pascal Molli.
 
-Quel article occupe le centre de Wikipédia en anglais ? Sur le graphe du 1er mars 2018, **United States** arrive en tête après 20 itérations de PageRank. Quand le surfeur revient toujours à **Nantes**, le classement associe des pages très citées, comme *World War II*, à des pages régionales, comme *Loire-Atlantique*. Le rapport des deux scores fait ressortir jusqu’à des lieux précis, comme le *Passage Pommeraye*.
+Nous calculons le PageRank et le PageRank personnalisé depuis Nantes sur le graphe des liens de Wikipédia avec les DataFrames PySpark. Nous comparons les classements et les temps de calcul sur trois configurations de cluster.
 
-## Données et lecture du GZIP
+## Données
 
-WikiLinkGraphs fournit les liens orientés entre articles, avec les redirections déjà résolues. Chaque ligne du TSV donne l’identifiant et le titre de la source, puis ceux de la destination. Nous dédupliquons les couples source–destination et retenons l’union des sources et des destinations. Sur le graphe complet, cela représente **13 685 337 pages et 163 380 007 liens distincts**, dont 585 sortent de Nantes (page 67453). Parmi les pages du graphe, 16 420 n’ont aucun lien sortant. [Jeu de données WikiLinkGraphs](https://zenodo.org/records/2539424)
+Le fichier [WikiLinkGraphs](https://zenodo.org/records/2539424) du 1er mars 2018 contient les liens de Wikipédia en anglais, redirections résolues. Chaque ligne du TSV donne l’identifiant et le titre des deux articles reliés. Après suppression des doublons, le graphe compte 13 685 337 pages et 163 380 007 liens orientés. Parmi ces pages, 16 420 sont sans lien sortant. Nantes (67453) a 585 liens sortants.
 
-**Pourquoi le GZIP limite-t-il Spark ?** La décompression de ce flux exige de repartir de son début. Spark confie donc la lecture du fichier à une seule tâche, même avec plusieurs workers. Nous payons ce coût une fois dans `src/prepare_data.py`, puis répartissons les lignes entre 96 partitions et écrivons plusieurs fichiers Parquet. Les calculs suivants peuvent lire ces fichiers en parallèle.
+Spark ne peut pas découper le fichier GZIP de 2,4 Go pour le lire en parallèle. Une seule tâche lit donc l’archive. Nous la convertissons une fois en plusieurs fichiers Parquet répartis sur 96 partitions. Les workers peuvent ensuite les lire simultanément.
 
 Le premier essai filtre les liens par `pmod(hash(source, destination), 10) = 0`. La sélection est reproductible sur les différents clusters. Nous recalculons ensuite les degrés sur cet échantillon de liens. Il contient 6 174 745 pages et 16 338 493 liens. Il comporte davantage de pages sans sortie que le graphe complet, car le filtre peut retirer tous les liens sortants d’une page.
 
-## PageRank et téléportation depuis Nantes
+## PageRank et PPR
 
-À chaque pas, le surfeur suit un lien sortant choisi uniformément avec une probabilité de 0,85. Avec une probabilité de 0,15, il se téléporte selon une distribution `v`. Dans le PR classique, chaque page a la même chance de l’accueillir. Dans le PPR, il revient à Nantes. Une page sans sortie redistribue toute sa masse selon cette même distribution.
+Nous initialisons les rangs avec le vecteur de téléportation v. Pour le PR, v est uniforme sur les N pages. Pour le PPR, toute sa masse est sur Nantes. C’est la seule différence entre les deux calculs.
 
-Nous partons de `r = v`. À chacun des 20 tours, nous calculons pour chaque page :
+À chaque itération, une page répartit 85 % de son rang à parts égales entre ses liens sortants. Les 15 % restants suivent v. Une page sans sortie redistribue tout son rang selon v. Nous appliquons 20 fois la formule suivante.
 
 ```text
 r_nouveau(p) = 0,15 × v(p) + 0,85 × (somme des contributions reçues + v(p) × masse des pages sans sortie)
 contribution de u vers p = r(u) / degré_sortant(u)
 ```
 
-Le ratio **PPR/PR** mesure combien de fois une page est plus probable depuis Nantes qu’avec la téléportation uniforme. Un très petit PR peut produire un fort ratio pour une page rarement visitée. Nous gardons donc les pages dont le PPR atteint au moins **1/N**, le score moyen d’une page, et dont le PR est positif.
+Le ratio PPR/PR mesure combien de fois une page est plus probable depuis Nantes qu’avec la téléportation uniforme. Un très petit PR peut produire un fort ratio pour une page rarement visitée. Nous gardons donc les pages dont le PPR atteint au moins 1/N, le score moyen d’une page, et dont le PR est positif.
 
-## Trois lectures du top 20 en 2018
+## Classements de 2018
 
-Le tableau reprend les titres anglais et les ratios de l’exécution complète à deux workers. Les trois listes ont exactement le même ordre à quatre workers. Les scores PR et PPR individuels figurent dans les [rapports Spark](results/2018/1.0).
+Les États-Unis arrivent en tête du PageRank. Les trois classements ci-dessous sont identiques, rang par rang, à 2, 4 et 6 workers. Le partitionnement peut modifier l’ordre des additions en virgule flottante, mais les éventuels écarts d’arrondi ne changent ici aucun des trois top 20. Les [scores](results/2018/1.0/top20.txt) et les [rapports Spark](results/2018/1.0) permettent de retrouver les valeurs avant arrondi du tableau.
 
 | Rang | PageRank | PPR depuis Nantes | Page classée par PPR/PR | PPR/PR |
 |---:|---|---|---|---:|
@@ -54,17 +54,21 @@ Le tableau reprend les titres anglais et les ratios de l’exécution complète 
 | 19 | Russia | French Revolution | École de design Nantes Atlantique | 5251,0 |
 | 20 | England | Spain | Piriac-sur-Mer | 5241,9 |
 
-Le PR place des pays, une guerre mondiale et un grand journal parmi les cinq premiers. Le PPR conserve des pages centrales, mais près de 15,22 % de la masse se trouve sur Nantes après 20 tours. Les départements et communes de France prennent les deux places suivantes. Le ratio précise encore le voisinage nantais : le château des ducs de Bretagne, le passage Pommeraye et le palais de la Bourse entrent dans les huit premiers. *Ile de Nantes* et *Île de Nantes* sont deux entrées distinctes dans les résultats.
+Le PR fait ressortir des articles liés à de nombreux sujets, comme United States et World War II. Un lien compte davantage si sa source a elle-même un rang élevé et peu de liens sortants. Ce classement mesure donc une position dans le graphe, indépendamment du nombre de consultations.
 
-## Implémentation Spark et preuve du shuffle unique
+Avec la téléportation vers Nantes, la ville concentre environ 15,22 % de la masse. Sa première place tient en grande partie aux 15 % réinjectés à chaque tour. Les deux places suivantes reviennent aux départements et aux communes de France. La Loire-Atlantique apparaît au sixième rang. On retrouve donc le contexte administratif et géographique de Nantes.
+
+Le PPR brut reste sensible à la place des articles dans l’ensemble du graphe. World War II est encore cinquième et United States huitième. Le ratio rapporte chaque score à son niveau habituel en PR. Le Passage Pommeraye, absent du top 20 du PPR, arrive ainsi sixième avec un score multiplié par environ 7 821. Le château des ducs de Bretagne et le palais de la Bourse ressortent également. Ce classement dépend du découpage de Wikipédia en pages. Par exemple, Ile de Nantes et Île de Nantes sont deux entrées distinctes.
+
+## Partitionnement et plan Spark
 
 Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le graphe et calculer les rangs. Chaque lien porte le poids inverse du degré sortant. Nous ajoutons pour chaque page une contribution de poids zéro vers elle-même. Ainsi, même sans lien entrant, elle reste présente après le regroupement. Cette ligne porte aussi l’indicateur de page sans sortie. À chaque tour, `Observation` mesure la somme des rangs, la masse des pages sans sortie et le nombre de pages pendant l’action de checkpoint.
 
-**Comment éviter le shuffle de la jointure ?** Les liens statiques et les rangs initiaux sont partitionnés par le même hash de l’identifiant source, avec 96 partitions. Les lignes qui doivent se joindre se trouvent déjà dans la même partition. Les liens triés restent en cache pour les 20 tours. Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions sont un réglage commun aux expériences. Nous n’avons pas mesuré d’optimum.
+Comment éviter le shuffle de la jointure ? Les liens statiques et les rangs initiaux sont partitionnés par le même hash de l’identifiant source, avec 96 partitions. Les lignes qui doivent se joindre se trouvent déjà dans la même partition. Les liens triés restent en cache pour les 20 tours. Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions sont un réglage commun aux expériences. Nous n’avons pas mesuré d’optimum.
 
-Après la jointure, la clé devient la **destination**. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée : le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint borne la longueur du plan.
+Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint borne la longueur du plan.
 
-Voici le plan PR enregistré au **deuxième tour**, à 100 % et deux workers. Il montre l’état après un premier checkpoint.
+Voici le plan PR enregistré au deuxième tour, à 100 % et deux workers. Il montre l’état après un premier checkpoint.
 
 ```text
 == Physical Plan ==
@@ -84,97 +88,69 @@ CollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(danglin
                         +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]
 ```
 
-En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les six plans archivés (PR et PPR pour trois exécutions) présentent cette structure. [Implémentation](src/pagerank.py)
+En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les huit plans archivés (tour 2 de chaque algorithme pour les quatre essais) présentent cette structure. [Implémentation](src/pagerank.py)
 
 ## Validation sur sept pages
 
-Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. L’erreur absolue maximale atteint **2,78 × 10⁻¹⁷ en PR** et **5,55 × 10⁻¹⁷ en PPR**. Le test vérifie aussi la conservation de la masse à 10⁻⁸ près. [Scores attendus et obtenus, erreurs et métriques](results/networkx/comparison.json)
+Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
+
+Sur les quatre essais de 2018, nous avons aussi vérifié les 20 itérations de chaque algorithme. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 est de 4,25 × 10⁻¹² au plus.
 
 ## Performances sur Dataproc
 
-Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les trois essais.
+Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les quatre essais.
 
-Toutes les durées ci-dessous sont en **secondes**. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais les rapports disponibles ne la contiennent pas.
+Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais les rapports disponibles ne la contiennent pas.
 
 | Liens 2018 | Workers | Machines | Préparation | Init. PR | Init. PPR | PR par tour (moy.) | PPR par tour (moy.) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 10 % | 2 | 3 | 134,31 | 1,84 | 1,41 | 9,79 | 9,16 |
 | 100 % | 2 | 3 | 604,87 | 2,56 | 2,89 | 42,95 | 42,36 |
 | 100 % | 4 | 5 | 255,22 | 1,36 | 1,50 | 16,93 | 16,38 |
-| 100 % | 6 | 7 | — | — | — | — | — |
+| 100 % | 6 | 7 | 217,71 | 1,38 | 1,03 | 14,04 | 13,50 |
 
-L’essai à six workers est déclaré terminé par le groupe. Son rapport reste à intégrer sous `results/2018/1.0/6w/<run-id>/`. Pour les trois rapports disponibles, le nombre de pages reste constant à chaque tour et l’écart maximal entre la masse et 1 est inférieur à 4,3 × 10⁻¹².
+![Préparation et durée moyenne par tour](figures/execution_times_2018_1.0.png)
 
-![Préparation du graphe complet et durée moyenne par itération selon le nombre de workers](results/figures/performance-2018.png)
+Sur le graphe complet, la préparation gagne près de 350 s entre 2 et 4 workers, puis seulement 38 s entre 4 et 6. À 6 workers, elle prend presque autant de temps que les 20 tours de PR. Les deux algorithmes réutilisent le même graphe, ce qui évite de payer deux fois ce coût.
 
-Sur le graphe complet, passer de deux à quatre workers ramène la préparation de 605 à 255 s. Le temps moyen par tour est divisé par 2,54 en PR et par 2,59 en PPR. Chaque configuration n’a qu’une exécution archivée : ces facteurs décrivent ces mesures et ne permettent pas de prédire le gain à six workers.
+Le PPR est légèrement plus rapide dans les trois essais complets. L’écart moyen reste inférieur à 0,6 s par tour. Même lorsque la téléportation se concentre sur une seule page, Spark traite les mêmes liens et regroupe les contributions de la même façon.
 
-![Temps des vingt itérations de PR et de PPR à deux et quatre workers](results/figures/iterations-2018.png)
+Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par celle à la configuration étudiée, hors préparation et initialisation. À charge constante, une accélération linéaire donnerait un facteur égal au nombre de workers divisé par deux.
 
-Les plages de temps restent distinctes au fil des 20 tours. Par exemple, le PR prend entre 41,26 et 45,58 s à deux workers, contre 16,35 à 19,96 s à quatre. La différence de moyenne ne repose donc pas sur un seul tour.
+| Workers | PR (s) | PPR (s) | Speedup PR | Speedup PPR | Linéaire |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 859,01 | 847,24 | 1,00 | 1,00 | 1 |
+| 4 | 338,65 | 327,61 | 2,54 | 2,59 | 2 |
+| 6 | 280,70 | 270,07 | 3,06 | 3,14 | 3 |
 
-## Bonus 2008 — évolution en dix ans
+![Accélération par rapport à deux workers](figures/speedup_2018_1.0.png)
 
-**Le centre de Wikipédia et le voisinage de Nantes ont-ils changé en dix ans ?** La réponse reste ouverte jusqu’à réception des résultats de 2008. L’archive anglaise de 2008 pèse 643,1 Mo (environ 613 Mio), contre 2,4 Go en 2018. La taille des fichiers ne donne pas les classements. À réception du rapport sous `results/2008/1.0/<workers>w/<run-id>/`, nous comparerons les premières pages du PR, puis les entrées, sorties et changements de rang des deux tops nantais. [Tailles des archives sur Zenodo](https://zenodo.org/records/2539424)
+À 4 workers, l’accélération dépasse nettement la référence linéaire. Le gain se retrouve sur toute l’exécution. En PR, même le tour le plus lent à 4 workers (19,96 s) prend moins de la moitié du temps du tour le plus rapide à 2 workers (41,26 s). Une explication possible est que la mémoire supplémentaire permette de garder davantage de partitions des liens en cache et de limiter les accès disque.
 
-## Démarrage local sous Ubuntu (WSL2)
+À 6 workers, l’accélération cumulée reste légèrement supérieure à la référence, mais le gain marginal diminue. Le passage de 2 à 4 double les ressources des workers et réduit les durées d’environ 61 %. Celui de 4 à 6 ajoute 50 % de ressources et réduit les durées de 17 à 18 %, contre 33 % avec une accélération linéaire.
 
-Dans un terminal Ubuntu, installer Git, curl et Java 17, puis cloner le dépôt privé dans le système de fichiers Linux. Pour l’authentification GitHub en HTTPS, voir le [guide Git sous WSL](https://learn.microsoft.com/windows/wsl/tutorials/wsl-git#git-credential-manager-setup).
+Les 96 partitions permettent de traiter davantage de tâches simultanément quand on ajoute des cœurs. En revanche, chaque tour nécessite toujours les échanges du regroupement par destination et l’écriture du checkpoint. Les communications et l’attente des dernières tâches pourraient donc peser davantage quand le calcul local raccourcit. Nous avons une seule exécution par configuration, sans mesures du trafic réseau, des écritures temporaires ni de l’occupation du cache. Ces données ne permettent pas d’isoler la cause des écarts. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes.
+
+## Comparaison avec 2008
+
+L’archive anglaise passe d’environ 643 Mo en 2008 à 2 400 Mo en 2018. Sans les classements de 2008, nous ne pouvons pas conclure sur l’évolution du centre de Wikipédia ou du voisinage de Nantes. Nous comparerons les identifiants communs, les changements de rang et les nouvelles entrées des trois listes.
+
+## Reproduction
+
+Depuis la racine du dépôt, sous Linux ou WSL avec Java 17 et Python 3.11, lancer le test local et régénérer les figures et les classements.
 
 ```bash
-sudo apt update
-sudo apt install git curl openjdk-17-jdk-headless
-mkdir -p ~/projects
-git clone https://github.com/StuartGP-dev/PageRank.git ~/projects/PageRank
-cd ~/projects/PageRank
-```
-
-Utiliser [uv](https://docs.astral.sh/uv/getting-started/installation/) pour installer Python 3.11 et créer l’environnement virtuel avec PySpark 3.5.3.
-
-```bash
-uv python install 3.11
-uv venv --python 3.11 --seed .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip check
-```
-
-Pour chaque nouvelle session locale, activer l’environnement et sélectionner son interpréteur pour les workers Spark.
-
-```bash
-cd ~/projects/PageRank
-source .venv/bin/activate
-export PYSPARK_PYTHON="$VIRTUAL_ENV/bin/python"
-export SPARK_LOCAL_IP=127.0.0.1
-```
-
-## Dépôts pédagogiques
-
-```bash
-mkdir -p references
-git clone https://github.com/momo54/large-scale-spark.git references/large-scale-spark
-git clone https://github.com/momo54/large-scale-dataproc.git references/large-scale-dataproc
-git clone https://gitlab.univ-nantes.fr/molli-p/spark-demos.git references/spark-demos
-```
-
-Les archives, les ressources du cours, les données et les secrets restent locaux. Le dépôt contient les petits rapports de résultats et les figures.
-
-## Google Cloud CLI
-
-Suivre la [procédure Debian et Ubuntu de Google](https://docs.cloud.google.com/sdk/docs/install-sdk/) pour installer `google-cloud-cli`. Vérifier l’installation avec `gcloud version` et consulter les commandes disponibles avec `gcloud dataproc --help`.
-
-## Reproduire les calculs
-
-Depuis la racine du dépôt, ces commandes exécutent le petit test local et régénèrent les figures. Pour les figures seules, Python et Matplotlib suffisent (`python -m pip install matplotlib`).
-
-```bash
+export PYSPARK_PYTHON="$VIRTUAL_ENV/bin/python" SPARK_LOCAL_IP=127.0.0.1
 PYSPARK_SUBMIT_ARGS="--master local[2] pyspark-shell" python -m pytest -q tests/test_pagerank.py
-python scripts/plot_results.py --year 2018
+python scripts/plot_results.py --year 2018 --fraction 1.0
 ```
 
-Le test exporte les scores dans `results/networkx/comparison.json`. Le script de figures lit les rapports du graphe complet, ignore les parts Spark vides et inclut chaque exécution disponible.
+[prepare_data.py](src/prepare_data.py) convertit les données. [pagerank.py](src/pagerank.py) construit le graphe et calcule les deux rangs. Les deux scripts prennent `--input`, `--output` et `--partitions`. Le second accepte aussi `--checkpoint-dir` (obligatoire), `--fraction` et `--seed-page`. Le [lanceur Dataproc](scripts/run_dataproc.sh) renseigne ces arguments. Le [script de visualisation](scripts/plot_results.py) lit le dernier essai terminé par configuration dans `--results`, écrit les figures dans `--output` et compare les années si elles ont une configuration commune.
 
-Pour reproduire les expériences distribuées, utiliser un projet Dataproc et un bucket accessibles au compte Google Cloud authentifié. Définir `PROJECT_ID` et `BUCKET` (nom seul) dans un fichier local `.env`. Le lanceur crée un cluster facturé pour chaque commande et demande sa suppression en fin de traitement. Depuis Bash, charger les variables et déposer l’archive source une fois :
+Pour reproduire les expériences distribuées, utiliser un projet Dataproc et un bucket accessibles au compte Google Cloud authentifié. Définir `PROJECT_ID` et `BUCKET` (nom seul) dans un fichier local `.env`. Le lanceur crée un cluster facturé pour chaque commande et demande sa suppression en fin de traitement. Depuis Bash, charger les variables et déposer l’archive source une fois.
 
 ```bash
 source .env
@@ -190,9 +166,6 @@ done
 
 La conversion s’effectue une fois par année et attend un chemin Parquet neuf. Le dernier argument de `run` sélectionne la fraction de liens. Chaque exécution écrit dans `gs://${BUCKET}/results/<année>/<fraction>/<workers>w/<run-id>/`. Pour le bonus, utiliser le fichier anglais du 1er mars 2008 et remplacer l’année dans les commandes. Le programme contrôle que l’identifiant choisi correspond au titre « Nantes » ; le lanceur accepte `SEED_PAGE_2008` si nécessaire.
 
-## Conclusion
-
-Sur le graphe anglais de 2018, le PR place les États-Unis en tête. La téléportation depuis Nantes fait remonter les institutions territoriales françaises, et le ratio isole des lieux nantais beaucoup moins visibles dans le classement global. Les deux configurations complètes disponibles donnent les mêmes tops, avec un seul shuffle par tour et des itérations plus courtes à quatre workers.
 
 ## Références
 
