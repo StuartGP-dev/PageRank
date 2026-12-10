@@ -16,6 +16,8 @@ Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod
 
 ## PageRank et PPR
 
+Le PR mesure l’importance globale d’une page dans le réseau de liens de Wikipédia. Le PPR mesure son importance du point de vue de Nantes. Le ratio PPR/PR rapporte cette importance à son importance globale. Un ratio de 2 signifie que la page obtient un score deux fois plus élevé depuis Nantes.
+
 Nous initialisons les rangs avec le vecteur de téléportation v. Pour le PR, v est uniforme sur les N pages. Pour le PPR, toute sa masse est sur Nantes. C’est la seule différence entre les deux calculs.
 
 À chaque itération, une page répartit 85 % de son rang à parts égales entre ses liens sortants. Les 15 % restants suivent v. Une page sans sortie redistribue tout son rang selon v. Nous appliquons 20 fois la formule suivante.
@@ -114,7 +116,7 @@ Le ratio fait ressortir les articles dont le score augmente le plus en proportio
 
 Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le graphe et calculer les rangs. Chaque lien porte le poids inverse du degré sortant. Nous ajoutons pour chaque page une contribution de poids zéro vers elle-même. Ainsi, même sans lien entrant, elle reste présente après le regroupement. Cette ligne porte aussi l’indicateur de page sans sortie. À chaque tour, `Observation` mesure la somme des rangs, la masse des pages sans sortie et le nombre de pages pendant l’action de checkpoint.
 
-Comment éviter le shuffle de la jointure ? Les liens statiques et les rangs initiaux sont partitionnés par le même hash de l’identifiant source, avec 96 partitions. Les lignes qui doivent se joindre se trouvent déjà dans la même partition. Les liens triés restent en cache pour les 20 tours. Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions sont un réglage commun aux expériences. Nous n’avons pas mesuré d’optimum.
+Comment éviter le shuffle de la jointure ? Les liens statiques et les rangs initiaux sont partitionnés par le même hash de l’identifiant source, avec 96 partitions. Les lignes qui doivent se joindre se trouvent déjà dans la même partition. Les liens triés restent en cache pour les 20 tours. Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Nous avons conservé 96 partitions pour toutes les expériences afin de comparer les configurations, sans chercher à déterminer si ce nombre était optimal.
 
 Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint évite que le plan s’allonge à chaque itération.
 
@@ -150,7 +152,7 @@ Sur les quatre essais de 2018, nous avons aussi vérifié les 20 itérations de 
 
 Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les quatre essais.
 
-Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais les rapports disponibles ne la contiennent pas.
+Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais nous ne l’avons retrouvée ni dans les résultats ni dans les journaux locaux.
 
 ### Premier essai sur 10 % des liens
 
@@ -164,11 +166,11 @@ Avec 2 workers, la préparation prend 134,31 s. L’initialisation dure 1,84 s p
 | 4 | 255,22 | 1,36 | 1,50 |
 | 6 | 217,71 | 1,38 | 1,03 |
 
-![Préparation et durée moyenne par tour](figures/execution_times_2018_1.0.png)
+![Préparation et durée moyenne par tour](img/execution_times_2018_1.0.png)
 
 Sur le graphe complet, la préparation gagne près de 350 s entre 2 et 4 workers, puis seulement 38 s entre 4 et 6. À 6 workers, elle prend presque autant de temps que les 20 tours de PR. Les deux algorithmes réutilisent le même graphe, ce qui évite de répéter la préparation du graphe.
 
-Le PPR est légèrement plus rapide dans les trois essais complets. L’écart moyen reste inférieur à 0,6 s par tour. Même lorsque la téléportation se concentre sur une seule page, Spark traite les mêmes liens et regroupe les contributions de la même façon.
+Le PPR est légèrement plus rapide dans les trois essais complets. L’écart moyen reste inférieur à 0,6 s par tour. Même lorsque la téléportation se concentre sur une seule page, Spark traite les mêmes liens et regroupe les contributions de la même façon. Comme nous exécutons le PPR après le PR, il pourrait bénéficier d’un environnement déjà initialisé et de données encore en cache. Nos mesures ne permettent pas de le confirmer.
 
 Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par celle à la configuration étudiée, hors préparation et initialisation. À charge constante, une accélération linéaire donnerait un facteur égal au nombre de workers divisé par deux.
 
@@ -178,17 +180,17 @@ Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par ce
 | 4 | 338,65 | 16,93 | 327,61 | 16,38 | 2,54 | 2,59 |
 | 6 | 280,70 | 14,04 | 270,07 | 13,50 | 3,06 | 3,14 |
 
-![Accélération par rapport à deux workers](figures/speedup_2018_1.0.png)
+![Accélération par rapport à deux workers](img/speedup_2018_1.0.png)
 
 À 4 workers, l’accélération dépasse nettement la référence linéaire. En PR, même le tour le plus lent à 4 workers (19,96 s) prend moins de la moitié du temps du tour le plus rapide à 2 workers (41,26 s). La mémoire supplémentaire pourrait réduire les accès au disque de deux façons. Spark pourrait conserver davantage de partitions des liens en mémoire au lieu de les mettre en cache sur disque. Lors des agrégations, Spark écrit temporairement sur disque les données intermédiaires qui ne tiennent pas en mémoire (disk spill). Avec plus de mémoire, ces écritures pourraient être moins importantes. Nous ne disposons pas des mesures nécessaires pour vérifier ces deux hypothèses.
 
-À 6 workers, l’accélération cumulée reste légèrement supérieure à la référence, mais les deux workers supplémentaires font gagner moins de temps. Le passage de 2 à 4 double les ressources des workers et réduit les durées d’environ 61 %. Celui de 4 à 6 ajoute 50 % de ressources et réduit les durées de 17 à 18 %, contre 33 % avec une accélération linéaire.
+À 6 workers, l’accélération cumulée reste légèrement supérieure à la référence, mais les deux workers supplémentaires font gagner moins de temps. Le passage de 2 à 4 double les ressources des workers et réduit les durées d’environ 61 %. Celui de 4 à 6 ajoute 50 % de ressources et réduit les durées de 17 à 18 %, contre 33 % avec une accélération linéaire. Il est normal que les gains diminuent en ajoutant des workers, car les coûts de communication, de synchronisation, de shuffle et de checkpoint ne baissent pas forcément dans les mêmes proportions que le temps de calcul.
 
 Les 96 partitions permettent de traiter davantage de tâches simultanément quand on ajoute des cœurs. En revanche, chaque tour nécessite toujours les échanges du regroupement par destination et l’écriture du checkpoint. Les communications et l’attente des dernières tâches pourraient donc peser davantage quand le calcul local raccourcit. Nous avons une seule exécution par configuration, sans mesures du trafic réseau, des écritures temporaires ni de l’occupation du cache. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes.
 
 ## Comparaison avec 2008
 
-L’archive anglaise passe d’environ 643 Mo en 2008 à 2 400 Mo en 2018. Sans les classements de 2008, nous ne pouvons pas conclure sur l’évolution du centre de Wikipédia ou du voisinage de Nantes. Nous comparerons les identifiants communs, les changements de rang et les nouvelles entrées des trois listes.
+En 2018, United States occupe la première place du PR. Autour de Nantes, le PPR fait ressortir les divisions administratives françaises et le ratio PPR/PR met en évidence des lieux nantais. Sans les classements de 2008, nous ne pouvons pas dire si le centre de Wikipédia en anglais s’est déplacé ni si le voisinage de Nantes a changé entre 2008 et 2018.
 
 ## Reproduction
 

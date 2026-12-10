@@ -256,7 +256,7 @@ def main():
     )
 
     parser.add_argument('--results', type=Path, default=ROOT / 'results')
-    parser.add_argument('--output', type=Path, default=ROOT / 'figures')
+    parser.add_argument('--output', type=Path, default=ROOT / 'img')
     parser.add_argument('--year', type=int, choices=[2008, 2018], default=2018)
     parser.add_argument('--fraction', choices=['0.1', '1.0'], default='1.0')
 
