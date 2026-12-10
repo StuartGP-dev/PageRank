@@ -25,40 +25,90 @@ r_nouveau(p) = 0,15 × v(p) + 0,85 × (somme des contributions reçues + v(p) ×
 contribution de u vers p = r(u) / degré_sortant(u)
 ```
 
-Le ratio PPR/PR mesure combien de fois une page est plus probable depuis Nantes qu’avec la téléportation uniforme. Un très petit PR peut produire un fort ratio pour une page rarement visitée. Nous gardons donc les pages dont le PPR atteint au moins 1/N, le score moyen d’une page, et dont le PR est positif.
-
 ## Classements de 2018
 
-Les États-Unis arrivent en tête du PageRank. Les trois classements ci-dessous sont identiques, rang par rang, à 2, 4 et 6 workers. Le partitionnement peut modifier l’ordre des additions en virgule flottante, mais les éventuels écarts d’arrondi ne changent ici aucun des trois top 20. Les [scores](results/2018/1.0/top20.txt) et les [rapports Spark](results/2018/1.0) permettent de retrouver les valeurs avant arrondi du tableau.
+Les [rapports Spark](results/2018/1.0) donnent les mêmes classements à 2, 4 et 6 workers malgré les possibles écarts d’arrondi. Les [scores](results/2018/1.0/top20.txt) ci-dessous proviennent du calcul à 2 workers après 20 itérations. Nous n’avons pas vérifié la convergence.
 
-| Rang | PageRank | PPR depuis Nantes | Page classée par PPR/PR | PPR/PR |
-|---:|---|---|---|---:|
-| 1 | United States | Nantes | Nantes | 14066,5 |
-| 2 | World War II | Departments of France | Brittany (region) | 8275,6 |
-| 3 | United Kingdom | Communes of France | Château des Ducs de Bretagne | 8275,6 |
-| 4 | Germany | Paris | Ile de Nantes | 8275,6 |
-| 5 | The New York Times | World War II | West France | 7851,3 |
-| 6 | Association football | Loire-Atlantique | Passage Pommeraye | 7820,7 |
-| 7 | List of sovereign states | Loire | Coupes de France | 7751,2 |
-| 8 | Race and ethnicity in the United States Census | United States | Palais de la Bourse (Nantes) | 7512,8 |
-| 9 | India | Brittany | Cantons of Nantes | 7497,7 |
-| 10 | Canada | Pays de la Loire | Paul-Louis Rossi | 7317,5 |
-| 11 | New York City | Germany | Fouace | 7118,4 |
-| 12 | Animal | United Kingdom | Île de Nantes | 6710,9 |
-| 13 | Catholic Church | Communes of the Loire-Atlantique department | Tour Bretagne | 6384,7 |
-| 14 | China | Prefectures in France | Johanna Rolland | 6230,2 |
-| 15 | Australia | Italy | Order of the Ladies of the Cord | 6075,5 |
-| 16 | Italy | Marseille | Estuaire (biennale) | 6070,4 |
-| 17 | London | Latin | A Little Tour in France | 5985,8 |
-| 18 | Japan | Nantes Metropolis | Timeline of Nantes | 5738,1 |
-| 19 | Russia | French Revolution | École de design Nantes Atlantique | 5251,0 |
-| 20 | England | Spain | Piriac-sur-Mer | 5241,9 |
+### Top 20 du PageRank classique
 
-Le PR fait ressortir des articles liés à de nombreux sujets, comme United States et World War II. Un lien compte davantage si sa source a elle-même un rang élevé et peu de liens sortants. Ce classement mesure donc une position dans le graphe, indépendamment du nombre de consultations.
+| Rang | Identifiant de la page | Titre de l’article | Score PR |
+| ---: | ---: | --- | ---: |
+| 1 | 3434750 | United States | 1,41488e-03 |
+| 2 | 32927 | World War II | 6,55101e-04 |
+| 3 | 31717 | United Kingdom | 6,18782e-04 |
+| 4 | 11867 | Germany | 5,57522e-04 |
+| 5 | 30680 | The New York Times | 5,27306e-04 |
+| 6 | 10568 | Association football | 5,26108e-04 |
+| 7 | 68253 | List of sovereign states | 5,23867e-04 |
+| 8 | 273285 | Race and ethnicity in the United States Census | 5,00177e-04 |
+| 9 | 14533 | India | 4,91729e-04 |
+| 10 | 5042916 | Canada | 4,68660e-04 |
+| 11 | 645042 | New York City | 4,43385e-04 |
+| 12 | 11039790 | Animal | 4,12255e-04 |
+| 13 | 606848 | Catholic Church | 4,09475e-04 |
+| 14 | 5405 | China | 4,06427e-04 |
+| 15 | 4689264 | Australia | 3,97096e-04 |
+| 16 | 14532 | Italy | 3,87554e-04 |
+| 17 | 17867 | London | 3,85010e-04 |
+| 18 | 15573 | Japan | 3,82686e-04 |
+| 19 | 25391 | Russia | 3,79828e-04 |
+| 20 | 9316 | England | 3,79729e-04 |
 
-Avec la téléportation vers Nantes, la ville concentre environ 15,22 % de la masse. Sa première place tient en grande partie aux 15 % réinjectés à chaque tour. Les deux places suivantes reviennent aux départements et aux communes de France. La Loire-Atlantique apparaît au sixième rang. On retrouve donc le contexte administratif et géographique de Nantes.
+Les États-Unis sont donc au centre de Wikipédia en anglais selon le PageRank de 2018. Le PR fait ressortir des articles liés à de nombreux sujets, comme United States et World War II. Un lien compte davantage si sa source a elle-même un rang élevé et peu de liens sortants. Ce classement mesure donc une position dans le graphe, indépendamment du nombre de consultations.
 
-Le PPR brut reste sensible à la place des articles dans l’ensemble du graphe. World War II est encore cinquième et United States huitième. Le ratio rapporte chaque score à son niveau habituel en PR. Le Passage Pommeraye, absent du top 20 du PPR, arrive ainsi sixième avec un score multiplié par environ 7 821. Le château des ducs de Bretagne et le palais de la Bourse ressortent également. Ce classement dépend du découpage de Wikipédia en pages. Par exemple, Ile de Nantes et Île de Nantes sont deux entrées distinctes.
+### Top 20 du PageRank personnalisé depuis Nantes
+
+| Rang | Identifiant de la page | Titre de l’article | Score PPR |
+| ---: | ---: | --- | ---: |
+| 1 | 67453 | Nantes | 1,52199e-01 |
+| 2 | 38523 | Departments of France | 1,90915e-03 |
+| 3 | 410219 | Communes of France | 1,69093e-03 |
+| 4 | 22989 | Paris | 1,22191e-03 |
+| 5 | 32927 | World War II | 1,06061e-03 |
+| 6 | 90579 | Loire-Atlantique | 1,04682e-03 |
+| 7 | 31464821 | Loire | 1,03958e-03 |
+| 8 | 3434750 | United States | 1,03771e-03 |
+| 9 | 38748 | Brittany | 8,41761e-04 |
+| 10 | 198748 | Pays de la Loire | 8,36221e-04 |
+| 11 | 11867 | Germany | 8,25065e-04 |
+| 12 | 31717 | United Kingdom | 8,07289e-04 |
+| 13 | 196444 | Communes of the Loire-Atlantique department | 7,64816e-04 |
+| 14 | 74493 | Prefectures in France | 7,19476e-04 |
+| 15 | 14532 | Italy | 6,88699e-04 |
+| 16 | 40888948 | Marseille | 6,80794e-04 |
+| 17 | 17730 | Latin | 6,64769e-04 |
+| 18 | 1570341 | Nantes Metropolis | 6,44372e-04 |
+| 19 | 11188 | French Revolution | 6,37783e-04 |
+| 20 | 26667 | Spain | 5,99416e-04 |
+
+Nantes arrive en tête et représente environ 15,22 % de la somme des rangs. À chaque tour, la téléportation lui attribue déjà 15 % du total. Les liens entrants et les pages sans sortie lui apportent le reste. Les deux places suivantes reviennent aux départements et aux communes de France. La Loire-Atlantique apparaît au sixième rang. On retrouve donc le contexte administratif et géographique de Nantes. En suivant les liens depuis Nantes, on rejoint aussi des articles auxquels renvoient de nombreuses pages du graphe. World War II reste ainsi cinquième et United States huitième.
+
+### Top 20 du ratio PPR/PR
+
+| Rang | Identifiant de la page | Titre de l’article | Score PR | Score PPR | Ratio PPR/PR |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | 67453 | Nantes | 1,08200e-05 | 1,52199e-01 | 14066,49 |
+| 2 | 2426951 | Brittany (region) | 2,67225e-08 | 2,21145e-04 | 8275,60 |
+| 3 | 15757179 | Château des Ducs de Bretagne | 2,67225e-08 | 2,21145e-04 | 8275,60 |
+| 4 | 34872912 | Ile de Nantes | 2,67225e-08 | 2,21145e-04 | 8275,60 |
+| 5 | 18002187 | West France | 2,81676e-08 | 2,21152e-04 | 7851,29 |
+| 6 | 3126238 | Passage Pommeraye | 2,85742e-08 | 2,23470e-04 | 7820,68 |
+| 7 | 41532084 | Coupes de France | 2,85313e-08 | 2,21151e-04 | 7751,19 |
+| 8 | 27729729 | Palais de la Bourse (Nantes) | 3,13854e-08 | 2,35794e-04 | 7512,84 |
+| 9 | 54412906 | Cantons of Nantes | 2,95631e-08 | 2,21656e-04 | 7497,73 |
+| 10 | 24309540 | Paul-Louis Rossi | 3,02483e-08 | 2,21343e-04 | 7317,53 |
+| 11 | 42457253 | Fouace | 3,10759e-08 | 2,21210e-04 | 7118,37 |
+| 12 | 32688942 | Île de Nantes | 6,12285e-08 | 4,10901e-04 | 6710,94 |
+| 13 | 24437379 | Tour Bretagne | 3,56891e-08 | 2,27865e-04 | 6384,73 |
+| 14 | 47475651 | Johanna Rolland | 3,85585e-08 | 2,40229e-04 | 6230,25 |
+| 15 | 37841509 | Order of the Ladies of the Cord | 3,66281e-08 | 2,22534e-04 | 6075,49 |
+| 16 | 11586986 | Estuaire (biennale) | 3,68139e-08 | 2,23476e-04 | 6070,44 |
+| 17 | 3379422 | A Little Tour in France | 3,69708e-08 | 2,21299e-04 | 5985,76 |
+| 18 | 45138510 | Timeline of Nantes | 3,85893e-08 | 2,21428e-04 | 5738,07 |
+| 19 | 40827317 | École de design Nantes Atlantique | 4,41728e-08 | 2,31949e-04 | 5250,95 |
+| 20 | 15810211 | Piriac-sur-Mer | 4,32155e-08 | 2,26532e-04 | 5241,91 |
+
+Le ratio fait ressortir les articles dont le score augmente le plus en proportion lorsque la téléportation cible Nantes. Nous retenons les pages de PR positif dont le PPR atteint au moins 1/N, soit environ 7,31 × 10⁻⁸. Ce seuil correspond au score moyen et écarte les pages dont le PPR reste négligeable malgré un rapport élevé dû à un très faible PR. Le Passage Pommeraye, absent du top 20 du PPR, arrive ainsi sixième avec un score multiplié par environ 7 821. Le château des ducs de Bretagne et le palais de la Bourse ressortent également. Ce classement dépend du découpage de Wikipédia en pages. Par exemple, Ile de Nantes et Île de Nantes sont deux entrées distinctes.
 
 ## Partitionnement et plan Spark
 
@@ -66,7 +116,7 @@ Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le
 
 Comment éviter le shuffle de la jointure ? Les liens statiques et les rangs initiaux sont partitionnés par le même hash de l’identifiant source, avec 96 partitions. Les lignes qui doivent se joindre se trouvent déjà dans la même partition. Les liens triés restent en cache pour les 20 tours. Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions sont un réglage commun aux expériences. Nous n’avons pas mesuré d’optimum.
 
-Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint borne la longueur du plan.
+Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint évite que le plan s’allonge à chaque itération.
 
 Voici le plan PR enregistré au deuxième tour, à 100 % et deux workers. Il montre l’état après un premier checkpoint.
 
@@ -102,34 +152,39 @@ Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 v
 
 Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais les rapports disponibles ne la contiennent pas.
 
-| Liens 2018 | Workers | Machines | Préparation | Init. PR | Init. PPR | PR par tour (moy.) | PPR par tour (moy.) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 10 % | 2 | 3 | 134,31 | 1,84 | 1,41 | 9,79 | 9,16 |
-| 100 % | 2 | 3 | 604,87 | 2,56 | 2,89 | 42,95 | 42,36 |
-| 100 % | 4 | 5 | 255,22 | 1,36 | 1,50 | 16,93 | 16,38 |
-| 100 % | 6 | 7 | 217,71 | 1,38 | 1,03 | 14,04 | 13,50 |
+### Premier essai sur 10 % des liens
+
+Avec 2 workers, la préparation prend 134,31 s. L’initialisation dure 1,84 s pour le PR et 1,41 s pour le PPR. Un tour prend en moyenne 9,79 s en PR et 9,16 s en PPR.
+
+### Graphe complet de 2018
+
+| Workers | Préparation | Init. PR | Init. PPR |
+|---:|---:|---:|---:|
+| 2 | 604,87 | 2,56 | 2,89 |
+| 4 | 255,22 | 1,36 | 1,50 |
+| 6 | 217,71 | 1,38 | 1,03 |
 
 ![Préparation et durée moyenne par tour](figures/execution_times_2018_1.0.png)
 
-Sur le graphe complet, la préparation gagne près de 350 s entre 2 et 4 workers, puis seulement 38 s entre 4 et 6. À 6 workers, elle prend presque autant de temps que les 20 tours de PR. Les deux algorithmes réutilisent le même graphe, ce qui évite de payer deux fois ce coût.
+Sur le graphe complet, la préparation gagne près de 350 s entre 2 et 4 workers, puis seulement 38 s entre 4 et 6. À 6 workers, elle prend presque autant de temps que les 20 tours de PR. Les deux algorithmes réutilisent le même graphe, ce qui évite de répéter la préparation du graphe.
 
 Le PPR est légèrement plus rapide dans les trois essais complets. L’écart moyen reste inférieur à 0,6 s par tour. Même lorsque la téléportation se concentre sur une seule page, Spark traite les mêmes liens et regroupe les contributions de la même façon.
 
 Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par celle à la configuration étudiée, hors préparation et initialisation. À charge constante, une accélération linéaire donnerait un facteur égal au nombre de workers divisé par deux.
 
-| Workers | PR (s) | PPR (s) | Speedup PR | Speedup PPR | Linéaire |
-|---:|---:|---:|---:|---:|---:|
-| 2 | 859,01 | 847,24 | 1,00 | 1,00 | 1 |
-| 4 | 338,65 | 327,61 | 2,54 | 2,59 | 2 |
-| 6 | 280,70 | 270,07 | 3,06 | 3,14 | 3 |
+| Workers | PR, 20 tours | PR par tour (moy.) | PPR, 20 tours | PPR par tour (moy.) | Speedup PR | Speedup PPR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 859,01 | 42,95 | 847,24 | 42,36 | 1,00 | 1,00 |
+| 4 | 338,65 | 16,93 | 327,61 | 16,38 | 2,54 | 2,59 |
+| 6 | 280,70 | 14,04 | 270,07 | 13,50 | 3,06 | 3,14 |
 
 ![Accélération par rapport à deux workers](figures/speedup_2018_1.0.png)
 
-À 4 workers, l’accélération dépasse nettement la référence linéaire. Le gain se retrouve sur toute l’exécution. En PR, même le tour le plus lent à 4 workers (19,96 s) prend moins de la moitié du temps du tour le plus rapide à 2 workers (41,26 s). Une explication possible est que la mémoire supplémentaire permette de garder davantage de partitions des liens en cache et de limiter les accès disque.
+À 4 workers, l’accélération dépasse nettement la référence linéaire. En PR, même le tour le plus lent à 4 workers (19,96 s) prend moins de la moitié du temps du tour le plus rapide à 2 workers (41,26 s). La mémoire supplémentaire pourrait réduire les accès au disque de deux façons. Spark pourrait conserver davantage de partitions des liens en mémoire au lieu de les mettre en cache sur disque. Lors des agrégations, Spark écrit temporairement sur disque les données intermédiaires qui ne tiennent pas en mémoire (disk spill). Avec plus de mémoire, ces écritures pourraient être moins importantes. Nous ne disposons pas des mesures nécessaires pour vérifier ces deux hypothèses.
 
-À 6 workers, l’accélération cumulée reste légèrement supérieure à la référence, mais le gain marginal diminue. Le passage de 2 à 4 double les ressources des workers et réduit les durées d’environ 61 %. Celui de 4 à 6 ajoute 50 % de ressources et réduit les durées de 17 à 18 %, contre 33 % avec une accélération linéaire.
+À 6 workers, l’accélération cumulée reste légèrement supérieure à la référence, mais les deux workers supplémentaires font gagner moins de temps. Le passage de 2 à 4 double les ressources des workers et réduit les durées d’environ 61 %. Celui de 4 à 6 ajoute 50 % de ressources et réduit les durées de 17 à 18 %, contre 33 % avec une accélération linéaire.
 
-Les 96 partitions permettent de traiter davantage de tâches simultanément quand on ajoute des cœurs. En revanche, chaque tour nécessite toujours les échanges du regroupement par destination et l’écriture du checkpoint. Les communications et l’attente des dernières tâches pourraient donc peser davantage quand le calcul local raccourcit. Nous avons une seule exécution par configuration, sans mesures du trafic réseau, des écritures temporaires ni de l’occupation du cache. Ces données ne permettent pas d’isoler la cause des écarts. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes.
+Les 96 partitions permettent de traiter davantage de tâches simultanément quand on ajoute des cœurs. En revanche, chaque tour nécessite toujours les échanges du regroupement par destination et l’écriture du checkpoint. Les communications et l’attente des dernières tâches pourraient donc peser davantage quand le calcul local raccourcit. Nous avons une seule exécution par configuration, sans mesures du trafic réseau, des écritures temporaires ni de l’occupation du cache. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes.
 
 ## Comparaison avec 2008
 

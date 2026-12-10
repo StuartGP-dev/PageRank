@@ -97,7 +97,7 @@ def plot_execution_times(experiments, output, year, fraction):
 
 
 def plot_speedup(experiments, output, year, fraction):
-    """Compare le speedup mesuré au speedup idéal."""
+    """Compare le speedup mesuré au speedup linéaire."""
     if 2 not in experiments or len(experiments) < 2:
         print('Speedup ignoré : configurations insuffisantes.')
         return
@@ -120,7 +120,7 @@ def plot_speedup(experiments, output, year, fraction):
 
     fig, ax = plt.subplots(figsize=(8, 5))
 
-    ax.plot(workers, ideal, '--', label='Speedup idéal')
+    ax.plot(workers, ideal, '--', label='Speedup linéaire')
     ax.plot(workers, pr, 'o-', label='PageRank')
     ax.plot(workers, ppr, 's-', label='Personalized PageRank')
 
