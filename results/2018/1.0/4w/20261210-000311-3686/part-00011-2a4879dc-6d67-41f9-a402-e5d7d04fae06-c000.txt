@@ -1,0 +1,657 @@
+{
+  "spark_version": "3.5.3",
+  "input": "data/wiki_2018_parquet",
+  "fraction": 1.0,
+  "partitions": 96,
+  "seed_page": 67453,
+  "graph": {
+    "n": 13685337,
+    "dangling": 16420,
+    "seed_degree": 585,
+    "edges": 163380007
+  },
+  "preparation_seconds": 255.219809587,
+  "ppr_threshold": 7.307090793599017e-08,
+  "top_pr": [
+    {
+      "page": 3434750,
+      "title": "United States",
+      "rank": 0.0014148832949318348
+    },
+    {
+      "page": 32927,
+      "title": "World War II",
+      "rank": 0.0006551008877245811
+    },
+    {
+      "page": 31717,
+      "title": "United Kingdom",
+      "rank": 0.0006187817176481849
+    },
+    {
+      "page": 11867,
+      "title": "Germany",
+      "rank": 0.0005575216863403276
+    },
+    {
+      "page": 30680,
+      "title": "The New York Times",
+      "rank": 0.0005273064379573397
+    },
+    {
+      "page": 10568,
+      "title": "Association football",
+      "rank": 0.0005261077848818749
+    },
+    {
+      "page": 68253,
+      "title": "List of sovereign states",
+      "rank": 0.000523866510595439
+    },
+    {
+      "page": 273285,
+      "title": "Race and ethnicity in the United States Census",
+      "rank": 0.0005001766668508523
+    },
+    {
+      "page": 14533,
+      "title": "India",
+      "rank": 0.0004917292979757145
+    },
+    {
+      "page": 5042916,
+      "title": "Canada",
+      "rank": 0.0004686603297680935
+    },
+    {
+      "page": 645042,
+      "title": "New York City",
+      "rank": 0.0004433850701017694
+    },
+    {
+      "page": 11039790,
+      "title": "Animal",
+      "rank": 0.0004122546259189382
+    },
+    {
+      "page": 606848,
+      "title": "Catholic Church",
+      "rank": 0.0004094745499291358
+    },
+    {
+      "page": 5405,
+      "title": "China",
+      "rank": 0.00040642734649648694
+    },
+    {
+      "page": 4689264,
+      "title": "Australia",
+      "rank": 0.00039709562738101295
+    },
+    {
+      "page": 14532,
+      "title": "Italy",
+      "rank": 0.00038755441013577216
+    },
+    {
+      "page": 17867,
+      "title": "London",
+      "rank": 0.0003850095413511159
+    },
+    {
+      "page": 15573,
+      "title": "Japan",
+      "rank": 0.00038268583764777185
+    },
+    {
+      "page": 25391,
+      "title": "Russia",
+      "rank": 0.00037982821005294793
+    },
+    {
+      "page": 9316,
+      "title": "England",
+      "rank": 0.0003797292483501383
+    }
+  ],
+  "top_ppr": [
+    {
+      "page": 67453,
+      "title": "Nantes",
+      "rank": 0.15219946991904146
+    },
+    {
+      "page": 38523,
+      "title": "Departments of France",
+      "rank": 0.0019091455070668142
+    },
+    {
+      "page": 410219,
+      "title": "Communes of France",
+      "rank": 0.0016909323105278118
+    },
+    {
+      "page": 22989,
+      "title": "Paris",
+      "rank": 0.0012219076603371894
+    },
+    {
+      "page": 32927,
+      "title": "World War II",
+      "rank": 0.0010606051755238947
+    },
+    {
+      "page": 90579,
+      "title": "Loire-Atlantique",
+      "rank": 0.001046821859994444
+    },
+    {
+      "page": 31464821,
+      "title": "Loire",
+      "rank": 0.0010395807849559557
+    },
+    {
+      "page": 3434750,
+      "title": "United States",
+      "rank": 0.0010377053333603785
+    },
+    {
+      "page": 38748,
+      "title": "Brittany",
+      "rank": 0.0008417610307571178
+    },
+    {
+      "page": 198748,
+      "title": "Pays de la Loire",
+      "rank": 0.0008362211165606029
+    },
+    {
+      "page": 11867,
+      "title": "Germany",
+      "rank": 0.0008250646251481297
+    },
+    {
+      "page": 31717,
+      "title": "United Kingdom",
+      "rank": 0.0008072891447702885
+    },
+    {
+      "page": 196444,
+      "title": "Communes of the Loire-Atlantique department",
+      "rank": 0.0007648156880243482
+    },
+    {
+      "page": 74493,
+      "title": "Prefectures in France",
+      "rank": 0.000719475847972148
+    },
+    {
+      "page": 14532,
+      "title": "Italy",
+      "rank": 0.000688699412547967
+    },
+    {
+      "page": 40888948,
+      "title": "Marseille",
+      "rank": 0.0006807944607458202
+    },
+    {
+      "page": 17730,
+      "title": "Latin",
+      "rank": 0.0006647692450459725
+    },
+    {
+      "page": 1570341,
+      "title": "Nantes Metropolis",
+      "rank": 0.0006443723045241578
+    },
+    {
+      "page": 11188,
+      "title": "French Revolution",
+      "rank": 0.0006377830938060926
+    },
+    {
+      "page": 26667,
+      "title": "Spain",
+      "rank": 0.000599416114941517
+    }
+  ],
+  "top_ratio": [
+    {
+      "page": 67453,
+      "title": "Nantes",
+      "pr": 1.0820006060026924e-05,
+      "ppr": 0.15219946991904146,
+      "ratio": 14066.486568923672
+    },
+    {
+      "page": 2426951,
+      "title": "Brittany (region)",
+      "pr": 2.6722463229335432e-08,
+      "ppr": 0.00022114451919843863,
+      "ratio": 8275.603835640055
+    },
+    {
+      "page": 15757179,
+      "title": "Château des Ducs de Bretagne",
+      "pr": 2.6722463229335432e-08,
+      "ppr": 0.00022114451919843863,
+      "ratio": 8275.603835640055
+    },
+    {
+      "page": 34872912,
+      "title": "Ile de Nantes",
+      "pr": 2.6722463229335432e-08,
+      "ppr": 0.00022114451919843863,
+      "ratio": 8275.603835640055
+    },
+    {
+      "page": 18002187,
+      "title": "West France",
+      "pr": 2.8167590436347692e-08,
+      "ppr": 0.00022115204577048258,
+      "ratio": 7851.294425422565
+    },
+    {
+      "page": 3126238,
+      "title": "Passage Pommeraye",
+      "pr": 2.857421520717778e-08,
+      "ppr": 0.00022346973650985024,
+      "ratio": 7820.678009512406
+    },
+    {
+      "page": 41532084,
+      "title": "Coupes de France",
+      "pr": 2.8531265136069643e-08,
+      "ppr": 0.00022115124127756867,
+      "ratio": 7751.189448587964
+    },
+    {
+      "page": 27729729,
+      "title": "Palais de la Bourse (Nantes)",
+      "pr": 3.1385443292764416e-08,
+      "ppr": 0.0002357939415316129,
+      "ratio": 7512.844070167163
+    },
+    {
+      "page": 54412906,
+      "title": "Cantons of Nantes",
+      "pr": 2.9563050262594832e-08,
+      "ppr": 0.0002216558915095126,
+      "ratio": 7497.7341492385385
+    },
+    {
+      "page": 24309540,
+      "title": "Paul-Louis Rossi",
+      "pr": 3.024829043910021e-08,
+      "ppr": 0.00022134265652532222,
+      "ratio": 7317.526158080173
+    },
+    {
+      "page": 42457253,
+      "title": "Fouace",
+      "pr": 3.107592103366892e-08,
+      "ppr": 0.00022120985609445915,
+      "ratio": 7118.368458163842
+    },
+    {
+      "page": 32688942,
+      "title": "Île de Nantes",
+      "pr": 6.122853013860522e-08,
+      "ppr": 0.00041090112470688016,
+      "ratio": 6710.9421666126655
+    },
+    {
+      "page": 24437379,
+      "title": "Tour Bretagne",
+      "pr": 3.568908294336685e-08,
+      "ppr": 0.00022786528374965943,
+      "ratio": 6384.733508318132
+    },
+    {
+      "page": 47475651,
+      "title": "Johanna Rolland",
+      "pr": 3.855850383890653e-08,
+      "ppr": 0.00024022896017166084,
+      "ratio": 6230.245892717019
+    },
+    {
+      "page": 37841509,
+      "title": "Order of the Ladies of the Cord",
+      "pr": 3.6628119409574434e-08,
+      "ppr": 0.00022253386121886713,
+      "ratio": 6075.492403268122
+    },
+    {
+      "page": 11586986,
+      "title": "Estuaire (biennale)",
+      "pr": 3.681389315772963e-08,
+      "ppr": 0.0002234764217425259,
+      "ratio": 6070.437070728654
+    },
+    {
+      "page": 3379422,
+      "title": "A Little Tour in France",
+      "pr": 3.697083677841481e-08,
+      "ppr": 0.00022129862412381088,
+      "ratio": 5985.7618438599875
+    },
+    {
+      "page": 45138510,
+      "title": "Timeline of Nantes",
+      "pr": 3.858930134054606e-08,
+      "ppr": 0.00022142825166122742,
+      "ratio": 5738.073610277343
+    },
+    {
+      "page": 40827317,
+      "title": "École de design Nantes Atlantique",
+      "pr": 4.4172767240330375e-08,
+      "ppr": 0.00023194901151062314,
+      "ratio": 5250.9504385057035
+    },
+    {
+      "page": 15810211,
+      "title": "Piriac-sur-Mer",
+      "pr": 4.321553613939379e-08,
+      "ppr": 0.0002265320479337108,
+      "ratio": 5241.912242000673
+    }
+  ],
+  "pr": {
+    "initialization_seconds": 1.3630114230000459,
+    "iterations": [
+      {
+        "iteration": 1,
+        "seconds": 19.957019059000004,
+        "mass": 0.9999999999973669,
+        "dangling_mass": 0.0005625465300774833,
+        "pages": 13685337
+      },
+      {
+        "iteration": 2,
+        "seconds": 17.954518730000018,
+        "mass": 0.9999999999967554,
+        "dangling_mass": 0.0006586861010641738,
+        "pages": 13685337
+      },
+      {
+        "iteration": 3,
+        "seconds": 16.903210214000012,
+        "mass": 0.9999999999960084,
+        "dangling_mass": 0.0006375760697597655,
+        "pages": 13685337
+      },
+      {
+        "iteration": 4,
+        "seconds": 16.997699348000026,
+        "mass": 0.9999999999993777,
+        "dangling_mass": 0.0006492102679200524,
+        "pages": 13685337
+      },
+      {
+        "iteration": 5,
+        "seconds": 17.13758647100002,
+        "mass": 0.999999999995876,
+        "dangling_mass": 0.0006495589074734356,
+        "pages": 13685337
+      },
+      {
+        "iteration": 6,
+        "seconds": 17.026936918000047,
+        "mass": 0.9999999999981469,
+        "dangling_mass": 0.000650867634272058,
+        "pages": 13685337
+      },
+      {
+        "iteration": 7,
+        "seconds": 16.733503542000108,
+        "mass": 0.9999999999997141,
+        "dangling_mass": 0.0006506505510228759,
+        "pages": 13685337
+      },
+      {
+        "iteration": 8,
+        "seconds": 16.802681655000015,
+        "mass": 1.0000000000041462,
+        "dangling_mass": 0.0006505439824059488,
+        "pages": 13685337
+      },
+      {
+        "iteration": 9,
+        "seconds": 16.43997948699996,
+        "mass": 1.0000000000005267,
+        "dangling_mass": 0.0006504122836355913,
+        "pages": 13685337
+      },
+      {
+        "iteration": 10,
+        "seconds": 16.623030154999924,
+        "mass": 1.0000000000037508,
+        "dangling_mass": 0.0006502549128139647,
+        "pages": 13685337
+      },
+      {
+        "iteration": 11,
+        "seconds": 16.35059167899999,
+        "mass": 0.9999999999994841,
+        "dangling_mass": 0.0006501342469033643,
+        "pages": 13685337
+      },
+      {
+        "iteration": 12,
+        "seconds": 16.589456482999935,
+        "mass": 1.0000000000025242,
+        "dangling_mass": 0.0006500299957520524,
+        "pages": 13685337
+      },
+      {
+        "iteration": 13,
+        "seconds": 16.393179059999966,
+        "mass": 0.9999999999990353,
+        "dangling_mass": 0.000649945862741083,
+        "pages": 13685337
+      },
+      {
+        "iteration": 14,
+        "seconds": 16.523560306000036,
+        "mass": 1.0000000000019227,
+        "dangling_mass": 0.0006498797392136829,
+        "pages": 13685337
+      },
+      {
+        "iteration": 15,
+        "seconds": 16.821602037999924,
+        "mass": 0.999999999997353,
+        "dangling_mass": 0.0006498287824483004,
+        "pages": 13685337
+      },
+      {
+        "iteration": 16,
+        "seconds": 16.821793879999973,
+        "mass": 1.0000000000015346,
+        "dangling_mass": 0.0006497889062476434,
+        "pages": 13685337
+      },
+      {
+        "iteration": 17,
+        "seconds": 16.48485276300005,
+        "mass": 0.9999999999991718,
+        "dangling_mass": 0.0006497588289596418,
+        "pages": 13685337
+      },
+      {
+        "iteration": 18,
+        "seconds": 16.89667827400001,
+        "mass": 0.9999999999979946,
+        "dangling_mass": 0.0006497357168808493,
+        "pages": 13685337
+      },
+      {
+        "iteration": 19,
+        "seconds": 16.614856749999944,
+        "mass": 1.0000000000026514,
+        "dangling_mass": 0.0006497182682446888,
+        "pages": 13685337
+      },
+      {
+        "iteration": 20,
+        "seconds": 16.574873940999964,
+        "mass": 1.0000000000002764,
+        "dangling_mass": 0.000649704995293669,
+        "pages": 13685337
+      }
+    ],
+    "total_seconds": 338.6476107529999,
+    "mean_seconds": 16.932380537649998,
+    "plan_iteration_2": "== Physical Plan ==\nCollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(dangling#1296 as double))) AS dangling_mass#1307, count(1) AS pages#1309L]\n+- *(4) HashAggregate(keys=[page#1285L], functions=[sum(c#1286), max(dangling#796)])\n   +- Exchange hashpartitioning(page#1285L, 96), ENSURE_REQUIREMENTS, [plan_id=549]\n      +- *(3) HashAggregate(keys=[page#1285L], functions=[partial_sum(c#1286), partial_max(dangling#796)])\n         +- *(3) Project [dest#139L AS page#1285L, (rank#1153 * weight#795) AS c#1286, dangling#796]\n            +- *(3) SortMergeJoin [page#138L], [page#1138L], Inner\n               :- *(1) Filter isnotnull(page#138L)\n               :  +- InMemoryTableScan [page#138L, dest#139L, weight#795, dangling#796], [isnotnull(page#138L)]\n               :        +- InMemoryRelation [page#138L, dest#139L, weight#795, dangling#796], StorageLevel(disk, memory, deserialized, 1 replicas)\n               :              +- *(1) Scan ExistingRDD[page#138L,dest#139L,weight#795,dangling#796]\n               +- *(2) Sort [page#1138L ASC NULLS FIRST], false, 0\n                  +- *(2) Project [page#1138L, rank#1153]\n                     +- *(2) Filter isnotnull(page#1138L)\n                        +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]\n\n\n"
+  },
+  "ppr": {
+    "initialization_seconds": 1.5034744430000728,
+    "iterations": [
+      {
+        "iteration": 1,
+        "seconds": 16.195096364999927,
+        "mass": 1.0000000000000004,
+        "dangling_mass": 0.0,
+        "pages": 13685337
+      },
+      {
+        "iteration": 2,
+        "seconds": 15.845604003000062,
+        "mass": 1.0000000000000009,
+        "dangling_mass": 0.000658642904268391,
+        "pages": 13685337
+      },
+      {
+        "iteration": 3,
+        "seconds": 16.20299584199995,
+        "mass": 0.9999999999999979,
+        "dangling_mass": 0.0006205233966314655,
+        "pages": 13685337
+      },
+      {
+        "iteration": 4,
+        "seconds": 16.0055549220001,
+        "mass": 1.0000000000000044,
+        "dangling_mass": 0.0004294950074027447,
+        "pages": 13685337
+      },
+      {
+        "iteration": 5,
+        "seconds": 16.456523436999987,
+        "mass": 0.9999999999999934,
+        "dangling_mass": 0.0004468624508968864,
+        "pages": 13685337
+      },
+      {
+        "iteration": 6,
+        "seconds": 16.4795714899999,
+        "mass": 1.0000000000000022,
+        "dangling_mass": 0.0004481080418558054,
+        "pages": 13685337
+      },
+      {
+        "iteration": 7,
+        "seconds": 16.83526008299998,
+        "mass": 0.9999999999999952,
+        "dangling_mass": 0.00045002687645594733,
+        "pages": 13685337
+      },
+      {
+        "iteration": 8,
+        "seconds": 16.080261725000014,
+        "mass": 0.9999999999999996,
+        "dangling_mass": 0.00045138197338818087,
+        "pages": 13685337
+      },
+      {
+        "iteration": 9,
+        "seconds": 16.43225479,
+        "mass": 1.0000000000000036,
+        "dangling_mass": 0.0004524840651760491,
+        "pages": 13685337
+      },
+      {
+        "iteration": 10,
+        "seconds": 16.84690935099991,
+        "mass": 0.9999999999999971,
+        "dangling_mass": 0.0004532323027991115,
+        "pages": 13685337
+      },
+      {
+        "iteration": 11,
+        "seconds": 16.418709297999953,
+        "mass": 0.9999999999999982,
+        "dangling_mass": 0.0004537650432135816,
+        "pages": 13685337
+      },
+      {
+        "iteration": 12,
+        "seconds": 15.999361969000006,
+        "mass": 0.9999999999999947,
+        "dangling_mass": 0.0004541350787088818,
+        "pages": 13685337
+      },
+      {
+        "iteration": 13,
+        "seconds": 16.414332532999993,
+        "mass": 1.0000000000000029,
+        "dangling_mass": 0.0004543962934022604,
+        "pages": 13685337
+      },
+      {
+        "iteration": 14,
+        "seconds": 16.52061715299999,
+        "mass": 1.0000000000000016,
+        "dangling_mass": 0.0004545803810496218,
+        "pages": 13685337
+      },
+      {
+        "iteration": 15,
+        "seconds": 16.59839341600002,
+        "mass": 0.999999999999996,
+        "dangling_mass": 0.00045471006075119475,
+        "pages": 13685337
+      },
+      {
+        "iteration": 16,
+        "seconds": 16.490021728999977,
+        "mass": 0.9999999999999903,
+        "dangling_mass": 0.00045480180439963524,
+        "pages": 13685337
+      },
+      {
+        "iteration": 17,
+        "seconds": 16.169961419999936,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.00045486652832209403,
+        "pages": 13685337
+      },
+      {
+        "iteration": 18,
+        "seconds": 16.370018730999846,
+        "mass": 0.9999999999999997,
+        "dangling_mass": 0.0004549123877130986,
+        "pages": 13685337
+      },
+      {
+        "iteration": 19,
+        "seconds": 16.406860644999824,
+        "mass": 0.9999999999999982,
+        "dangling_mass": 0.0004549447989362617,
+        "pages": 13685337
+      },
+      {
+        "iteration": 20,
+        "seconds": 16.843404631000112,
+        "mass": 0.9999999999999978,
+        "dangling_mass": 0.000454967753125749,
+        "pages": 13685337
+      }
+    ],
+    "total_seconds": 327.6117135329995,
+    "mean_seconds": 16.380585676649975,
+    "plan_iteration_2": "== Physical Plan ==\nCollectMetrics PPR_2, [sum(rank#4285) AS mass#4290, sum((rank#4285 * cast(dangling#4281 as double))) AS dangling_mass#4292, count(1) AS pages#4294L]\n+- *(4) HashAggregate(keys=[page#4270L], functions=[sum(c#4271), max(dangling#796)])\n   +- Exchange hashpartitioning(page#4270L, 96), ENSURE_REQUIREMENTS, [plan_id=2224]\n      +- *(3) HashAggregate(keys=[page#4270L], functions=[partial_sum(c#4271), partial_max(dangling#796)])\n         +- *(3) Project [dest#139L AS page#4270L, (rank#4138 * weight#795) AS c#4271, dangling#796]\n            +- *(3) SortMergeJoin [page#138L], [page#4123L], Inner\n               :- *(1) Filter isnotnull(page#138L)\n               :  +- InMemoryTableScan [page#138L, dest#139L, weight#795, dangling#796], [isnotnull(page#138L)]\n               :        +- InMemoryRelation [page#138L, dest#139L, weight#795, dangling#796], StorageLevel(disk, memory, deserialized, 1 replicas)\n               :              +- *(1) Scan ExistingRDD[page#138L,dest#139L,weight#795,dangling#796]\n               +- *(2) Sort [page#4123L ASC NULLS FIRST], false, 0\n                  +- *(2) Project [page#4123L, rank#4138]\n                     +- *(2) Filter isnotnull(page#4123L)\n                        +- *(2) Scan ExistingRDD[page#4123L,rank#4138,dangling#4134]\n\n\n"
+  }
+}

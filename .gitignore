@@ -1,8 +1,13 @@
 /references/
 /data/*
 !/data/.gitkeep
-/results/*
+/results/**
+!/results/**/
 !/results/.gitkeep
+!/results/*/*/*w/*/part-*.txt
+!/results/networkx/comparison.json
+!/results/figures/*.png
+*:Zone.Identifier
 
 .venv/
 venv/
