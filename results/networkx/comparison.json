@@ -1,0 +1,399 @@
+{
+  "spark_version": "3.5.3",
+  "networkx_version": "3.6.1",
+  "damping": 0.85,
+  "graph": {
+    "n": 7,
+    "dangling": 1,
+    "seed_degree": 1,
+    "edges": 9
+  },
+  "pr": {
+    "seed_page": null,
+    "max_absolute_error": 2.7755575615628914e-17,
+    "scores": [
+      {
+        "page": 1,
+        "expected": 0.10324000778919623,
+        "actual": 0.1032400077891962,
+        "absolute_error": 2.7755575615628914e-17
+      },
+      {
+        "page": 2,
+        "expected": 0.12445656067549678,
+        "actual": 0.12445656067549678,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 3,
+        "expected": 0.12503342508271442,
+        "actual": 0.1250334250827144,
+        "absolute_error": 2.7755575615628914e-17
+      },
+      {
+        "page": 4,
+        "expected": 0.12503342508271442,
+        "actual": 0.1250334250827144,
+        "absolute_error": 2.7755575615628914e-17
+      },
+      {
+        "page": 5,
+        "expected": 0.03662698685831463,
+        "actual": 0.03662698685831462,
+        "absolute_error": 6.938893903907228e-18
+      },
+      {
+        "page": 6,
+        "expected": 0.24280479725578183,
+        "actual": 0.24280479725578183,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 7,
+        "expected": 0.24280479725578183,
+        "actual": 0.24280479725578183,
+        "absolute_error": 0.0
+      }
+    ],
+    "initialization_seconds": 0.31021049099990705,
+    "iterations": [
+      {
+        "iteration": 1,
+        "seconds": 2.115103766999937,
+        "mass": 1.0,
+        "dangling_mass": 0.13996598639455782,
+        "pages": 7
+      },
+      {
+        "iteration": 2,
+        "seconds": 0.855621069000108,
+        "mass": 1.0,
+        "dangling_mass": 0.14616820537738906,
+        "pages": 7
+      },
+      {
+        "iteration": 3,
+        "seconds": 0.6783822929999133,
+        "mass": 1.0,
+        "dangling_mass": 0.16941802846422016,
+        "pages": 7
+      },
+      {
+        "iteration": 4,
+        "seconds": 0.7558346549999442,
+        "mass": 1.0000000000000002,
+        "dangling_mass": 0.1467664380304411,
+        "pages": 7
+      },
+      {
+        "iteration": 5,
+        "seconds": 0.48210705800011056,
+        "mass": 1.0,
+        "dangling_mass": 0.13959688389389782,
+        "pages": 7
+      },
+      {
+        "iteration": 6,
+        "seconds": 0.6310798329998306,
+        "mass": 1.0,
+        "dangling_mass": 0.13915678924304709,
+        "pages": 7
+      },
+      {
+        "iteration": 7,
+        "seconds": 1.0614483550000386,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.13616343118307792,
+        "pages": 7
+      },
+      {
+        "iteration": 8,
+        "seconds": 0.5296924629999467,
+        "mass": 1.0,
+        "dangling_mass": 0.13303619709134315,
+        "pages": 7
+      },
+      {
+        "iteration": 9,
+        "seconds": 1.0140314310001486,
+        "mass": 1.0,
+        "dangling_mass": 0.13128425731429608,
+        "pages": 7
+      },
+      {
+        "iteration": 10,
+        "seconds": 0.8797954560000107,
+        "mass": 1.0,
+        "dangling_mass": 0.12995965224847636,
+        "pages": 7
+      },
+      {
+        "iteration": 11,
+        "seconds": 1.3714600399998744,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.12876421422945428,
+        "pages": 7
+      },
+      {
+        "iteration": 12,
+        "seconds": 1.331855551999979,
+        "mass": 1.0,
+        "dangling_mass": 0.1278392157727251,
+        "pages": 7
+      },
+      {
+        "iteration": 13,
+        "seconds": 0.5885879810000461,
+        "mass": 1.0,
+        "dangling_mass": 0.12714411131865802,
+        "pages": 7
+      },
+      {
+        "iteration": 14,
+        "seconds": 0.47231696199992257,
+        "mass": 1.0,
+        "dangling_mass": 0.12659083631918566,
+        "pages": 7
+      },
+      {
+        "iteration": 15,
+        "seconds": 0.4105077149999943,
+        "mass": 1.0,
+        "dangling_mass": 0.1261511925329985,
+        "pages": 7
+      },
+      {
+        "iteration": 16,
+        "seconds": 0.35101075000011406,
+        "mass": 1.0,
+        "dangling_mass": 0.1258085605548548,
+        "pages": 7
+      },
+      {
+        "iteration": 17,
+        "seconds": 0.3838929089999965,
+        "mass": 1.0,
+        "dangling_mass": 0.12554036964452644,
+        "pages": 7
+      },
+      {
+        "iteration": 18,
+        "seconds": 0.40407800200000565,
+        "mass": 1.0,
+        "dangling_mass": 0.12532921960373572,
+        "pages": 7
+      },
+      {
+        "iteration": 19,
+        "seconds": 0.4228014440000152,
+        "mass": 1.0,
+        "dangling_mass": 0.12516342118612037,
+        "pages": 7
+      },
+      {
+        "iteration": 20,
+        "seconds": 0.48009767500002454,
+        "mass": 1.0,
+        "dangling_mass": 0.1250334250827144,
+        "pages": 7
+      }
+    ],
+    "total_seconds": 15.21970540999996,
+    "mean_seconds": 0.760985270499998,
+    "plan_iteration_2": "== Physical Plan ==\nCollectMetrics PR_2, [sum(rank#1256) AS mass#1261, sum((rank#1256 * cast(dangling#1252 as double))) AS dangling_mass#1263, count(1) AS pages#1265L]\n+- *(4) HashAggregate(keys=[page#1241L], functions=[sum(c#1242), max(dangling#793)])\n   +- Exchange hashpartitioning(page#1241L, 4), ENSURE_REQUIREMENTS, [plan_id=531]\n      +- *(3) HashAggregate(keys=[page#1241L], functions=[partial_sum(c#1242), partial_max(dangling#793)])\n         +- *(3) Project [dest#138L AS page#1241L, (rank#1109 * weight#792) AS c#1242, dangling#793]\n            +- *(3) SortMergeJoin [page#137L], [page#1094L], Inner\n               :- *(1) Filter isnotnull(page#137L)\n               :  +- InMemoryTableScan [page#137L, dest#138L, weight#792, dangling#793], [isnotnull(page#137L)]\n               :        +- InMemoryRelation [page#137L, dest#138L, weight#792, dangling#793], StorageLevel(disk, memory, deserialized, 1 replicas)\n               :              +- *(1) Scan ExistingRDD[page#137L,dest#138L,weight#792,dangling#793]\n               +- *(2) Sort [page#1094L ASC NULLS FIRST], false, 0\n                  +- *(2) Project [page#1094L, rank#1109]\n                     +- *(2) Filter isnotnull(page#1094L)\n                        +- *(2) Scan ExistingRDD[page#1094L,rank#1109,dangling#1105]\n\n\n"
+  },
+  "ppr": {
+    "seed_page": 1,
+    "max_absolute_error": 5.551115123125783e-17,
+    "scores": [
+      {
+        "page": 1,
+        "expected": 0.34963293298401243,
+        "actual": 0.34963293298401243,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 2,
+        "expected": 0.29792372584296073,
+        "actual": 0.29792372584296073,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 3,
+        "expected": 0.1762216705865134,
+        "actual": 0.17622167058651333,
+        "absolute_error": 5.551115123125783e-17
+      },
+      {
+        "page": 4,
+        "expected": 0.1762216705865134,
+        "actual": 0.17622167058651333,
+        "absolute_error": 5.551115123125783e-17
+      },
+      {
+        "page": 5,
+        "expected": 0.0,
+        "actual": 0.0,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 6,
+        "expected": 0.0,
+        "actual": 0.0,
+        "absolute_error": 0.0
+      },
+      {
+        "page": 7,
+        "expected": 0.0,
+        "actual": 0.0,
+        "absolute_error": 0.0
+      }
+    ],
+    "initialization_seconds": 0.21133283199992547,
+    "iterations": [
+      {
+        "iteration": 1,
+        "seconds": 0.6351969439999721,
+        "mass": 1.0,
+        "dangling_mass": 0.0,
+        "pages": 7
+      },
+      {
+        "iteration": 2,
+        "seconds": 0.3231853869999668,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.36124999999999996,
+        "pages": 7
+      },
+      {
+        "iteration": 3,
+        "seconds": 0.5316216969999914,
+        "mass": 1.0,
+        "dangling_mass": 0.15654166666666663,
+        "pages": 7
+      },
+      {
+        "iteration": 4,
+        "seconds": 0.3417988809999315,
+        "mass": 1.0,
+        "dangling_mass": 0.0985409722222222,
+        "pages": 7
+      },
+      {
+        "iteration": 5,
+        "seconds": 0.3539971540001261,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.23000921296296295,
+        "pages": 7
+      },
+      {
+        "iteration": 6,
+        "seconds": 0.3018262410000716,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.18344754436728394,
+        "pages": 7
+      },
+      {
+        "iteration": 7,
+        "seconds": 0.2891858969999248,
+        "mass": 1.0,
+        "dangling_mass": 0.14650862061471193,
+        "pages": 7
+      },
+      {
+        "iteration": 8,
+        "seconds": 0.29855249799993544,
+        "mass": 1.0,
+        "dangling_mass": 0.18986788111475478,
+        "pages": 7
+      },
+      {
+        "iteration": 9,
+        "seconds": 0.32494997899993905,
+        "mass": 1.0,
+        "dangling_mass": 0.18308988177221935,
+        "pages": 7
+      },
+      {
+        "iteration": 10,
+        "seconds": 0.28687832099990374,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.16604603759213543,
+        "pages": 7
+      },
+      {
+        "iteration": 11,
+        "seconds": 0.31056188100001236,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.17896895231083756,
+        "pages": 7
+      },
+      {
+        "iteration": 12,
+        "seconds": 0.3010615120001603,
+        "mass": 1.0,
+        "dangling_mass": 0.17985541891698012,
+        "pages": 7
+      },
+      {
+        "iteration": 13,
+        "seconds": 0.2863665419999961,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.17312855058399113,
+        "pages": 7
+      },
+      {
+        "iteration": 14,
+        "seconds": 0.318914654000082,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.17651346122405953,
+        "pages": 7
+      },
+      {
+        "iteration": 15,
+        "seconds": 0.30225501399991117,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.1778354534417438,
+        "pages": 7
+      },
+      {
+        "iteration": 16,
+        "seconds": 0.3091375970000172,
+        "mass": 0.9999999999999999,
+        "dangling_mass": 0.1754559258934231,
+        "pages": 7
+      },
+      {
+        "iteration": 17,
+        "seconds": 0.2596118500000557,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.17616756525262023,
+        "pages": 7
+      },
+      {
+        "iteration": 18,
+        "seconds": 0.5296125160000429,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.17691044205151635,
+        "pages": 7
+      },
+      {
+        "iteration": 19,
+        "seconds": 0.4154592249999496,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.1761467055741286,
+        "pages": 7
+      },
+      {
+        "iteration": 20,
+        "seconds": 0.3935520139998516,
+        "mass": 0.9999999999999998,
+        "dangling_mass": 0.17622167058651333,
+        "pages": 7
+      }
+    ],
+    "total_seconds": 7.1137258039998414,
+    "mean_seconds": 0.3556862901999921,
+    "plan_iteration_2": "== Physical Plan ==\nCollectMetrics PPR_2, [sum(rank#4241) AS mass#4246, sum((rank#4241 * cast(dangling#4237 as double))) AS dangling_mass#4248, count(1) AS pages#4250L]\n+- *(4) HashAggregate(keys=[page#4226L], functions=[sum(c#4227), max(dangling#793)])\n   +- Exchange hashpartitioning(page#4226L, 4), ENSURE_REQUIREMENTS, [plan_id=2214]\n      +- *(3) HashAggregate(keys=[page#4226L], functions=[partial_sum(c#4227), partial_max(dangling#793)])\n         +- *(3) Project [dest#138L AS page#4226L, (rank#4094 * weight#792) AS c#4227, dangling#793]\n            +- *(3) SortMergeJoin [page#137L], [page#4079L], Inner\n               :- *(1) Filter isnotnull(page#137L)\n               :  +- InMemoryTableScan [page#137L, dest#138L, weight#792, dangling#793], [isnotnull(page#137L)]\n               :        +- InMemoryRelation [page#137L, dest#138L, weight#792, dangling#793], StorageLevel(disk, memory, deserialized, 1 replicas)\n               :              +- *(1) Scan ExistingRDD[page#137L,dest#138L,weight#792,dangling#793]\n               +- *(2) Sort [page#4079L ASC NULLS FIRST], false, 0\n                  +- *(2) Project [page#4079L, rank#4094]\n                     +- *(2) Filter isnotnull(page#4079L)\n                        +- *(2) Scan ExistingRDD[page#4079L,rank#4094,dangling#4090]\n\n\n"
+  }
+}

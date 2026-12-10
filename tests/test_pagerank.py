@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,6 +23,8 @@ def test_pagerank():
             links, pages, _, stats = prepare_graph(spark.createDataFrame(rows, SCHEMA), 4, seed_page=1)
             assert stats['edges'] == len(edges)
             assert stats['n'] == len(graph)
+            report = {'spark_version': spark.version, 'networkx_version': nx.__version__,
+                      'damping': D, 'graph': stats}
             for seed in (None, 1):
                 v = {p: 1 / len(graph) if seed is None else float(p == seed) for p in graph}
                 expected = v.copy()
@@ -37,7 +40,15 @@ def test_pagerank():
                 error = max(abs(actual[p] - expected[p]) for p in expected)
                 assert error < 1e-10, (seed, error)
                 assert len(metrics['iterations']) == ITERATIONS
+                report['pr' if seed is None else 'ppr'] = {
+                    'seed_page': seed, 'max_absolute_error': error,
+                    'scores': [{'page': p, 'expected': expected[p], 'actual': actual[p],
+                                'absolute_error': abs(actual[p] - expected[p])}
+                               for p in sorted(expected)], **metrics}
                 print(f'NetworkX OK (seed={seed}), erreur max={error:.3g}')
+            output = Path(__file__).resolve().parents[1] / 'results/networkx/comparison.json'
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     finally:
         spark.stop()
 
