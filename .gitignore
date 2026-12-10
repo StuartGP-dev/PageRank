@@ -3,7 +3,7 @@
 !/data/.gitkeep
 /results/**
 !/results/**/
-!/results/.gitkeep
+!/results/**/.gitkeep
 !/results/*/*/*w/*/part-*.txt
 !/results/networkx/comparison.json
 !/results/figures/*.png
