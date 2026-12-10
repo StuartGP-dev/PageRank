@@ -1,3 +1,4 @@
 pyspark==3.5.3
 networkx
 pytest
+scipy>=1.11
