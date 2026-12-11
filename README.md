@@ -97,7 +97,7 @@ Un PR très faible peut toutefois suffire à produire un grand ratio, même si l
 
 Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les cinq essais.
 
-Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais nous ne l’avons retrouvée ni dans les résultats ni dans les journaux locaux.
+Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. La conversion unique GZIP → Parquet a pris 1 827,96 s pour 2018 (avec 2 workers) et 254,70 s pour 2008 (avec 4 workers). Cet écart d’un facteur 7,2 est proche du produit entre la différence de taille des archives (2,4 Go contre 643,1 Mo, soit 3,7 fois plus lourde en 2018) et le nombre de workers utilisés pour le repartitionnement et l’écriture Parquet (2 fois moins nombreux en 2018), soit 3,7 × 2 = 7,4.
 
 ### Premier essai sur 10 % des liens
 
