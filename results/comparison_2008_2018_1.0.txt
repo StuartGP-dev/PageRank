@@ -1,0 +1,428 @@
+COMPARAISON WIKIPEDIA 2008 - 2018
+Nombre de workers : 4
+Données : 100%
+
+================================================================================
+PARTIE 1 - WIKIPEDIA 2008
+================================================================================
+
+STATISTIQUES DU GRAPHE
+
++--------------------------+--------------+
+| Indicateur               | Valeur       |
++--------------------------+--------------+
+| Nombre de pages          | 3,676,126    |
+| Nombre de liens          | 50,270,571   |
+| Pages sans lien sortant  | 204,408      |
+| Liens sortants de Nantes | 162          |
+| Seuil PPR                | 2.720255e-07 |
++--------------------------+--------------+
+
+TOP 20 - PageRank classique
+
++------+------------------------------------------------+--------------+
+| Rang | Article                                        | Score        |
++------+------------------------------------------------+--------------+
+| 1    | United States                                  | 3.498790e-03 |
+| 2    | United Kingdom                                 | 1.412338e-03 |
+| 3    | 2007                                           | 1.293921e-03 |
+| 4    | Germany                                        | 1.199094e-03 |
+| 5    | 2006                                           | 1.182789e-03 |
+| 6    | England                                        | 1.159145e-03 |
+| 7    | Race and ethnicity in the United States Census | 1.101342e-03 |
+| 8    | Canada                                         | 1.072481e-03 |
+| 9    | 2005                                           | 9.907868e-04 |
+| 10   | World War II                                   | 9.046360e-04 |
+| 11   | Australia                                      | 8.280990e-04 |
+| 12   | 2004                                           | 8.150962e-04 |
+| 13   | Japan                                          | 7.995673e-04 |
+| 14   | English language                               | 7.721670e-04 |
+| 15   | India                                          | 7.687211e-04 |
+| 16   | Italy                                          | 7.220386e-04 |
+| 17   | 2003                                           | 6.590796e-04 |
+| 18   | London                                         | 6.439706e-04 |
+| 19   | Spain                                          | 6.129410e-04 |
+| 20   | 2001                                           | 6.031944e-04 |
++------+------------------------------------------------+--------------+
+
+TOP 20 - Personalized PageRank - Nantes
+
++------+------------------------------+--------------+
+| Rang | Article                      | Score        |
++------+------------------------------+--------------+
+| 1    | Nantes                       | 1.695647e-01 |
+| 2    | Departments of France        | 2.680670e-03 |
+| 3    | Communes of France           | 2.228842e-03 |
+| 4    | United States                | 2.153863e-03 |
+| 5    | Germany                      | 1.938706e-03 |
+| 6    | 2007                         | 1.846064e-03 |
+| 7    | England                      | 1.822828e-03 |
+| 8    | Loire-Atlantique             | 1.817118e-03 |
+| 9    | Paris                        | 1.768585e-03 |
+| 10   | 2006                         | 1.709307e-03 |
+| 11   | Nantes Cathedral             | 1.704639e-03 |
+| 12   | Château des ducs de Bretagne | 1.678628e-03 |
+| 13   | Claude Cahun                 | 1.655590e-03 |
+| 14   | Brittany                     | 1.632227e-03 |
+| 15   | 2005                         | 1.610226e-03 |
+| 16   | French language              | 1.522880e-03 |
+| 17   | Latin                        | 1.486641e-03 |
+| 18   | London                       | 1.472129e-03 |
+| 19   | 2004                         | 1.471125e-03 |
+| 20   | Pays de la Loire             | 1.447664e-03 |
++------+------------------------------+--------------+
+
+TOP 20 - Rapport PPR/PR
+
++------+---------------------------------+--------------+
+| Rang | Article                         | Score        |
++------+---------------------------------+--------------+
+| 1    | Nantes                          | 1.719351e+04 |
+| 2    | Alain Barbe-Torte               | 9.005702e+03 |
+| 3    | Passage Pommeraye               | 9.005702e+03 |
+| 4    | Castle of the Dukes of Brittany | 9.005702e+03 |
+| 5    | Nantes cathedral                | 9.005702e+03 |
+| 6    | Théâtre Graslin                 | 8.874309e+03 |
+| 7    | Université de Nantes            | 8.769079e+03 |
+| 8    | Chronicle of Nantes             | 8.768253e+03 |
+| 9    | Notre-Dame-des-Landes           | 7.986006e+03 |
+| 10   | Machines of the Isle of Nantes  | 7.791298e+03 |
+| 11   | La Roche sur Yon                | 6.619729e+03 |
+| 12   | Lucy Schwob                     | 6.568733e+03 |
+| 13   | Duchess of Brittany             | 6.342721e+03 |
+| 14   | Jean Graton                     | 6.008575e+03 |
+| 15   | École des mines de Nantes       | 5.678289e+03 |
+| 16   | Préfectures in France           | 5.669085e+03 |
+| 17   | Claire Bretécher                | 5.302791e+03 |
+| 18   | Jean-Marc Ayrault               | 5.290801e+03 |
+| 19   | Tri Yann                        | 5.213763e+03 |
+| 20   | Nantes Atlantique Airport       | 5.182626e+03 |
++------+---------------------------------+--------------+
+
+================================================================================
+PARTIE 2 - WIKIPEDIA 2018
+================================================================================
+
+STATISTIQUES DU GRAPHE
+
++--------------------------+--------------+
+| Indicateur               | Valeur       |
++--------------------------+--------------+
+| Nombre de pages          | 13,685,337   |
+| Nombre de liens          | 163,380,007  |
+| Pages sans lien sortant  | 16,420       |
+| Liens sortants de Nantes | 585          |
+| Seuil PPR                | 7.307091e-08 |
++--------------------------+--------------+
+
+TOP 20 - PageRank classique
+
++------+------------------------------------------------+--------------+
+| Rang | Article                                        | Score        |
++------+------------------------------------------------+--------------+
+| 1    | United States                                  | 1.414883e-03 |
+| 2    | World War II                                   | 6.551009e-04 |
+| 3    | United Kingdom                                 | 6.187817e-04 |
+| 4    | Germany                                        | 5.575217e-04 |
+| 5    | The New York Times                             | 5.273064e-04 |
+| 6    | Association football                           | 5.261078e-04 |
+| 7    | List of sovereign states                       | 5.238665e-04 |
+| 8    | Race and ethnicity in the United States Census | 5.001767e-04 |
+| 9    | India                                          | 4.917293e-04 |
+| 10   | Canada                                         | 4.686603e-04 |
+| 11   | New York City                                  | 4.433851e-04 |
+| 12   | Animal                                         | 4.122546e-04 |
+| 13   | Catholic Church                                | 4.094745e-04 |
+| 14   | China                                          | 4.064273e-04 |
+| 15   | Australia                                      | 3.970956e-04 |
+| 16   | Italy                                          | 3.875544e-04 |
+| 17   | London                                         | 3.850095e-04 |
+| 18   | Japan                                          | 3.826858e-04 |
+| 19   | Russia                                         | 3.798282e-04 |
+| 20   | England                                        | 3.797292e-04 |
++------+------------------------------------------------+--------------+
+
+TOP 20 - Personalized PageRank - Nantes
+
++------+---------------------------------------------+--------------+
+| Rang | Article                                     | Score        |
++------+---------------------------------------------+--------------+
+| 1    | Nantes                                      | 1.521995e-01 |
+| 2    | Departments of France                       | 1.909146e-03 |
+| 3    | Communes of France                          | 1.690932e-03 |
+| 4    | Paris                                       | 1.221908e-03 |
+| 5    | World War II                                | 1.060605e-03 |
+| 6    | Loire-Atlantique                            | 1.046822e-03 |
+| 7    | Loire                                       | 1.039581e-03 |
+| 8    | United States                               | 1.037705e-03 |
+| 9    | Brittany                                    | 8.417610e-04 |
+| 10   | Pays de la Loire                            | 8.362211e-04 |
+| 11   | Germany                                     | 8.250646e-04 |
+| 12   | United Kingdom                              | 8.072891e-04 |
+| 13   | Communes of the Loire-Atlantique department | 7.648157e-04 |
+| 14   | Prefectures in France                       | 7.194758e-04 |
+| 15   | Italy                                       | 6.886994e-04 |
+| 16   | Marseille                                   | 6.807945e-04 |
+| 17   | Latin                                       | 6.647692e-04 |
+| 18   | Nantes Metropolis                           | 6.443723e-04 |
+| 19   | French Revolution                           | 6.377831e-04 |
+| 20   | Spain                                       | 5.994161e-04 |
++------+---------------------------------------------+--------------+
+
+TOP 20 - Rapport PPR/PR
+
++------+-----------------------------------+--------------+
+| Rang | Article                           | Score        |
++------+-----------------------------------+--------------+
+| 1    | Nantes                            | 1.406649e+04 |
+| 2    | Brittany (region)                 | 8.275604e+03 |
+| 3    | Château des Ducs de Bretagne      | 8.275604e+03 |
+| 4    | Ile de Nantes                     | 8.275604e+03 |
+| 5    | West France                       | 7.851294e+03 |
+| 6    | Passage Pommeraye                 | 7.820678e+03 |
+| 7    | Coupes de France                  | 7.751189e+03 |
+| 8    | Palais de la Bourse (Nantes)      | 7.512844e+03 |
+| 9    | Cantons of Nantes                 | 7.497734e+03 |
+| 10   | Paul-Louis Rossi                  | 7.317526e+03 |
+| 11   | Fouace                            | 7.118368e+03 |
+| 12   | Île de Nantes                     | 6.710942e+03 |
+| 13   | Tour Bretagne                     | 6.384734e+03 |
+| 14   | Johanna Rolland                   | 6.230246e+03 |
+| 15   | Order of the Ladies of the Cord   | 6.075492e+03 |
+| 16   | Estuaire (biennale)               | 6.070437e+03 |
+| 17   | A Little Tour in France           | 5.985762e+03 |
+| 18   | Timeline of Nantes                | 5.738074e+03 |
+| 19   | École de design Nantes Atlantique | 5.250950e+03 |
+| 20   | Piriac-sur-Mer                    | 5.241912e+03 |
++------+-----------------------------------+--------------+
+
+================================================================================
+PARTIE 3 - COMPARAISON 2008 - 2018
+================================================================================
+
+COMPARAISON DES STATISTIQUES
+
++--------------------------+--------------+--------------+---------+
+| Indicateur               | 2008         | 2018         | Facteur |
++--------------------------+--------------+--------------+---------+
+| Nombre de pages          | 3,676,126    | 13,685,337   | x3.72   |
+| Nombre de liens          | 50,270,571   | 163,380,007  | x3.25   |
+| Pages sans lien sortant  | 204,408      | 16,420       | x0.08   |
+| Liens sortants de Nantes | 162          | 585          | x3.61   |
+| Seuil PPR                | 2.720255e-07 | 7.307091e-08 | -       |
++--------------------------+--------------+--------------+---------+
+
+COMPARAISON DES PERFORMANCES (secondes)
+
++-------------------------+--------+--------+---------+
+| Indicateur              | 2008   | 2018   | Facteur |
++-------------------------+--------+--------+---------+
+| Préparation du graphe   | 131.54 | 255.22 | x1.94   |
+| PR total                | 131.88 | 338.65 | x2.57   |
+| PPR total               | 122.21 | 327.61 | x2.68   |
+| PR moyen par itération  | 6.59   | 16.93  | x2.57   |
+| PPR moyen par itération | 6.11   | 16.38  | x2.68   |
++-------------------------+--------+--------+---------+
+
+================================================================================
+COMPARAISON - PageRank classique
+================================================================================
+Articles communs : 12/20 (60 %)
+Articles sortis : 8
+Articles entrés : 8
+Premier en 2008 : United States
+Premier en 2018 : United States
+
+ARTICLES COMMUNS ET EVOLUTION DES POSITIONS
+
++------------------------------------------------+-----------+-----------+-----------+
+| Article                                        | Rang 2008 | Rang 2018 | Evolution |
++------------------------------------------------+-----------+-----------+-----------+
+| United States                                  | 1         | 1         | +0        |
+| World War II                                   | 10        | 2         | +8        |
+| United Kingdom                                 | 2         | 3         | -1        |
+| Germany                                        | 4         | 4         | +0        |
+| Race and ethnicity in the United States Census | 7         | 8         | -1        |
+| India                                          | 15        | 9         | +6        |
+| Canada                                         | 8         | 10        | -2        |
+| Australia                                      | 11        | 15        | -4        |
+| Italy                                          | 16        | 16        | +0        |
+| London                                         | 18        | 17        | +1        |
+| Japan                                          | 13        | 18        | -5        |
+| England                                        | 6         | 20        | -14       |
++------------------------------------------------+-----------+-----------+-----------+
+Une évolution positive indique une progression.
+
+ARTICLES SORTIS DU CLASSEMENT
+
++-----------+------------------+
+| Rang 2008 | Article          |
++-----------+------------------+
+| 3         | 2007             |
+| 5         | 2006             |
+| 9         | 2005             |
+| 12        | 2004             |
+| 14        | English language |
+| 17        | 2003             |
+| 19        | Spain            |
+| 20        | 2001             |
++-----------+------------------+
+
+ARTICLES ENTRES DANS LE CLASSEMENT
+
++-----------+--------------------------+
+| Rang 2018 | Article                  |
++-----------+--------------------------+
+| 5         | The New York Times       |
+| 6         | Association football     |
+| 7         | List of sovereign states |
+| 11        | New York City            |
+| 12        | Animal                   |
+| 13        | Catholic Church          |
+| 14        | China                    |
+| 19        | Russia                   |
++-----------+--------------------------+
+
+================================================================================
+COMPARAISON - Personalized PageRank - Nantes
+================================================================================
+Articles communs : 10/20 (50 %)
+Articles sortis : 10
+Articles entrés : 10
+Premier en 2008 : Nantes
+Premier en 2018 : Nantes
+
+ARTICLES COMMUNS ET EVOLUTION DES POSITIONS
+
++-----------------------+-----------+-----------+-----------+
+| Article               | Rang 2008 | Rang 2018 | Evolution |
++-----------------------+-----------+-----------+-----------+
+| Nantes                | 1         | 1         | +0        |
+| Departments of France | 2         | 2         | +0        |
+| Communes of France    | 3         | 3         | +0        |
+| Paris                 | 9         | 4         | +5        |
+| Loire-Atlantique      | 8         | 6         | +2        |
+| United States         | 4         | 8         | -4        |
+| Brittany              | 14        | 9         | +5        |
+| Pays de la Loire      | 20        | 10        | +10       |
+| Germany               | 5         | 11        | -6        |
+| Latin                 | 17        | 17        | +0        |
++-----------------------+-----------+-----------+-----------+
+Une évolution positive indique une progression.
+
+ARTICLES SORTIS DU CLASSEMENT
+
++-----------+------------------------------+
+| Rang 2008 | Article                      |
++-----------+------------------------------+
+| 6         | 2007                         |
+| 7         | England                      |
+| 10        | 2006                         |
+| 11        | Nantes Cathedral             |
+| 12        | Château des ducs de Bretagne |
+| 13        | Claude Cahun                 |
+| 15        | 2005                         |
+| 16        | French language              |
+| 18        | London                       |
+| 19        | 2004                         |
++-----------+------------------------------+
+
+ARTICLES ENTRES DANS LE CLASSEMENT
+
++-----------+---------------------------------------------+
+| Rang 2018 | Article                                     |
++-----------+---------------------------------------------+
+| 5         | World War II                                |
+| 7         | Loire                                       |
+| 12        | United Kingdom                              |
+| 13        | Communes of the Loire-Atlantique department |
+| 14        | Prefectures in France                       |
+| 15        | Italy                                       |
+| 16        | Marseille                                   |
+| 18        | Nantes Metropolis                           |
+| 19        | French Revolution                           |
+| 20        | Spain                                       |
++-----------+---------------------------------------------+
+
+================================================================================
+COMPARAISON - Rapport PPR/PR
+================================================================================
+Articles communs : 2/20 (10 %)
+Articles sortis : 18
+Articles entrés : 18
+Premier en 2008 : Nantes
+Premier en 2018 : Nantes
+
+ARTICLES COMMUNS ET EVOLUTION DES POSITIONS
+
++-------------------+-----------+-----------+-----------+
+| Article           | Rang 2008 | Rang 2018 | Evolution |
++-------------------+-----------+-----------+-----------+
+| Nantes            | 1         | 1         | +0        |
+| Passage Pommeraye | 3         | 6         | -3        |
++-------------------+-----------+-----------+-----------+
+Une évolution positive indique une progression.
+
+ARTICLES SORTIS DU CLASSEMENT
+
++-----------+---------------------------------+
+| Rang 2008 | Article                         |
++-----------+---------------------------------+
+| 2         | Alain Barbe-Torte               |
+| 4         | Castle of the Dukes of Brittany |
+| 5         | Nantes cathedral                |
+| 6         | Théâtre Graslin                 |
+| 7         | Université de Nantes            |
+| 8         | Chronicle of Nantes             |
+| 9         | Notre-Dame-des-Landes           |
+| 10        | Machines of the Isle of Nantes  |
+| 11        | La Roche sur Yon                |
+| 12        | Lucy Schwob                     |
+| 13        | Duchess of Brittany             |
+| 14        | Jean Graton                     |
+| 15        | École des mines de Nantes       |
+| 16        | Préfectures in France           |
+| 17        | Claire Bretécher                |
+| 18        | Jean-Marc Ayrault               |
+| 19        | Tri Yann                        |
+| 20        | Nantes Atlantique Airport       |
++-----------+---------------------------------+
+
+ARTICLES ENTRES DANS LE CLASSEMENT
+
++-----------+-----------------------------------+
+| Rang 2018 | Article                           |
++-----------+-----------------------------------+
+| 2         | Brittany (region)                 |
+| 3         | Château des Ducs de Bretagne      |
+| 4         | Ile de Nantes                     |
+| 5         | West France                       |
+| 7         | Coupes de France                  |
+| 8         | Palais de la Bourse (Nantes)      |
+| 9         | Cantons of Nantes                 |
+| 10        | Paul-Louis Rossi                  |
+| 11        | Fouace                            |
+| 12        | Île de Nantes                     |
+| 13        | Tour Bretagne                     |
+| 14        | Johanna Rolland                   |
+| 15        | Order of the Ladies of the Cord   |
+| 16        | Estuaire (biennale)               |
+| 17        | A Little Tour in France           |
+| 18        | Timeline of Nantes                |
+| 19        | École de design Nantes Atlantique |
+| 20        | Piriac-sur-Mer                    |
++-----------+-----------------------------------+
+
+================================================================================
+SYNTHESE DE LA COMPARAISON
+================================================================================
++------------+------------------+--------------+
+| Classement | Articles communs | Conservation |
++------------+------------------+--------------+
+| PR         | 12/20            | 60 %         |
+| PPR        | 10/20            | 50 %         |
+| PPR/PR     | 2/20             | 10 %         |
++------------+------------------+--------------+
+
+Comparaison par identifiant de page, sur 20 places.
+Entrée ou sortie du top 20 ne signifie pas création ou suppression.
