@@ -140,17 +140,17 @@ CollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(danglin
                         +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]
 ```
 
-En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les huit plans archivés (tour 2 de chaque algorithme pour les quatre essais) présentent cette structure. [Implémentation](src/pagerank.py)
+En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les dix plans archivés (tour 2 de chaque algorithme pour les cinq essais) présentent cette structure. [Implémentation](src/pagerank.py)
 
 ## Validation sur sept pages
 
 Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Les erreurs maximales mesurées sont de 2,78 × 10⁻¹⁷ en PR et de 5,55 × 10⁻¹⁷ en PPR. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
 
-Sur les quatre essais de 2018, nous avons aussi vérifié les 20 itérations de chaque algorithme. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 reste inférieur à 4,25 × 10⁻¹².
+Sur les quatre essais de 2018 et celui de 2008, nous avons aussi vérifié les 20 itérations de chaque algorithme, soit 200 itérations au total. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 reste inférieur à 4,25 × 10⁻¹².
 
 ## Performances sur Dataproc
 
-Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les quatre essais.
+Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les cinq essais.
 
 Toutes les durées ci-dessous sont en secondes. La préparation commence à la lecture Parquet et inclut la construction, le partitionnement et la matérialisation du graphe. L’initialisation écrit le premier vecteur de rangs. Chaque durée d’itération inclut les contrôles et le checkpoint. Le script de conversion affiche séparément sa durée GZIP → Parquet, mais nous ne l’avons retrouvée ni dans les résultats ni dans les journaux locaux.
 
@@ -190,7 +190,47 @@ Les 96 partitions permettent de traiter davantage de tâches simultanément quan
 
 ## Comparaison avec 2008
 
-En 2018, United States occupe la première place du PR. Autour de Nantes, le PPR fait ressortir les divisions administratives françaises et le ratio PPR/PR met en évidence des lieux nantais. Sans les classements de 2008, nous ne pouvons pas dire si le centre de Wikipédia en anglais s’est déplacé ni si le voisinage de Nantes a changé entre 2008 et 2018.
+Nous comparons les deux graphes complets de Wikipédia en anglais au 1er mars, à partir des rapports Spark à 4 workers. Les tailles des archives compressées proviennent de [WikiLinkGraphs](https://zenodo.org/records/2539424).
+
+| Graphe | 2008 | 2018 |
+|---|---:|---:|
+| Archive GZIP | 643,1 Mo | 2,4 Go |
+| Pages | 3 676 126 | 13 685 337 |
+| Liens | 50 270 571 | 163 380 007 |
+| Pages sans lien sortant | 204 408 | 16 420 |
+| Liens sortants de Nantes | 162 | 585 |
+| Seuil PPR du classement par ratio (1/N) | 2,72 × 10⁻⁷ | 7,31 × 10⁻⁸ |
+
+En dix ans, le nombre de pages a été multiplié par 3,72 et le nombre de liens par 3,25. Le nombre moyen de liens sortants par page baisse donc légèrement, de 13,7 à 11,9. Les pages sans sortie deviennent aussi beaucoup plus rares, passant de 5,56 % à 0,12 % des pages. Nantes, de son côté, pointe vers 423 pages de plus.
+
+### Le centre de Wikipédia et le voisinage de Nantes ont-ils changé en dix ans ?
+
+**Le centre reste le même selon le PR.** United States arrive en tête les deux années. Douze articles gardent une place dans le top 20, mais leur ordre change. World War II passe de la dixième à la deuxième place et England recule de la sixième à la vingtième. Les articles sur les années 2007 et 2006, troisième et cinquième en 2008, sortent du top 20. En 2018, on y trouve notamment The New York Times et Association football.
+
+| Classement | Articles communs sur 20 | Exemples de rangs (2008 → 2018) |
+|---|---:|---|
+| PR | 12 | United States (1 → 1), World War II (10 → 2), England (6 → 20) |
+| PPR depuis Nantes | 10 | Paris (9 → 4), Loire-Atlantique (8 → 6), Pays de la Loire (20 → 10) |
+| Ratio PPR/PR | 2 | Nantes (1 → 1), Passage Pommeraye (3 → 6) |
+
+![Articles présents dans le même top 20 en 2008 et en 2018](img/comparison_2008_2018_1.0.png)
+
+**Le voisinage de Nantes garde son ancrage administratif, mais les articles qui ressortent le plus par rapport à leur PR changent fortement.** Nantes, Departments of France et Communes of France occupent, dans cet ordre, les trois premières places du PPR aux deux dates. La moitié du top 20 du PPR se retrouve en 2018 et plusieurs pages régionales progressent. Dans le classement par ratio, seuls Nantes et Passage Pommeraye gardent une place. Théâtre Graslin est sixième en 2008, tandis que le Palais de la Bourse et la Tour Bretagne figurent aux huitième et treizième places en 2018.
+
+Nous comparons les **identifiants de page**. Le château des ducs de Bretagne illustre la limite de ce décompte. Dans le top du ratio, le même monument apparaît sous le titre *Castle of the Dukes of Brittany* en 2008 (4ᵉ, identifiant 12482226) et *Château des Ducs de Bretagne* en 2018 (3ᵉ, identifiant 15757179). Une entrée ou une sortie du top 20 indique seulement un changement de classement. Elle ne permet pas de dater la création ou la suppression d’un article.
+
+Les scores complets figurent dans les top 20 de [2008](results/2008/1.0/top20.txt) et de [2018](results/2018/1.0/top20.txt). Le [comparatif à 4 workers](results/comparison_2008_2018_1.0.txt) détaille les rangs aux deux dates, les entrées et les sorties.
+
+### Temps de calcul à 4 workers
+
+| Année | Préparation (s) | PR, 20 tours (s) | PR par tour (s) | PPR, 20 tours (s) | PPR par tour (s) |
+|---|---:|---:|---:|---:|---:|
+| 2008 | 131,54 | 131,88 | 6,59 | 122,21 | 6,11 |
+| 2018 | 255,22 | 338,65 | 16,93 | 327,61 | 16,38 |
+
+![Préparation et durée moyenne par itération en 2008 et 2018 à 4 workers](img/performance_2008_2018_1.0.png)
+
+À matériel et nombre de partitions identiques, la préparation depuis Parquet prend 1,94 fois plus de temps en 2018. Hors préparation et initialisation, les 20 tours prennent 2,57 fois plus de temps en PR et 2,68 fois plus en PPR. Chaque tour traite 3,25 fois plus de liens en 2018. Le temps augmente donc moins vite que le nombre de liens sur ces deux essais. Une seule mesure par année ne permet pas d’attribuer cet écart à une étape précise du calcul.
 
 ## Reproduction
 
@@ -202,26 +242,31 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 export PYSPARK_PYTHON="$VIRTUAL_ENV/bin/python" SPARK_LOCAL_IP=127.0.0.1
 PYSPARK_SUBMIT_ARGS="--master local[2] pyspark-shell" python -m pytest -q tests/test_pagerank.py
+python scripts/plot_results.py --year 2008 --fraction 1.0
 python scripts/plot_results.py --year 2018 --fraction 1.0
 ```
 
 [prepare_data.py](src/prepare_data.py) convertit les données. [pagerank.py](src/pagerank.py) construit le graphe et calcule les deux rangs. Les deux scripts prennent `--input`, `--output` et `--partitions`. Le second accepte aussi `--checkpoint-dir` (obligatoire), `--fraction` et `--seed-page`. Le [lanceur Dataproc](scripts/run_dataproc.sh) renseigne ces arguments. Le [script de visualisation](scripts/plot_results.py) lit le dernier essai terminé par configuration dans `--results`, écrit les figures dans `--output` et compare les années si elles ont une configuration commune.
 
-Pour reproduire les expériences distribuées, utiliser un projet Dataproc et un bucket accessibles au compte Google Cloud authentifié. Définir `PROJECT_ID` et `BUCKET` (nom seul) dans un fichier local `.env`. Le lanceur crée un cluster facturé pour chaque commande et demande sa suppression en fin de traitement. Depuis Bash, charger les variables et déposer l’archive source une fois.
+Pour reproduire les expériences distribuées, utiliser un projet Dataproc et un bucket accessibles au compte Google Cloud authentifié. Définir `PROJECT_ID` et `BUCKET` (nom seul) dans un fichier local `.env`. Le lanceur crée un cluster facturé pour chaque commande et demande sa suppression en fin de traitement. Depuis Bash, charger les variables et déposer une fois les archives des deux années.
 
 ```bash
 source .env
-curl -fL 'https://zenodo.org/records/2539424/files/enwiki.wikilink_graph.2018-03-01.csv.gz?download=1' \
-  -o data/enwiki.wikilink_graph.2018-03-01.csv.gz
-gcloud storage cp data/enwiki.wikilink_graph.2018-03-01.csv.gz "gs://${BUCKET}/data/"
+for year in 2008 2018; do
+  archive="enwiki.wikilink_graph.${year}-03-01.csv.gz"
+  curl -fL "https://zenodo.org/records/2539424/files/${archive}?download=1" -o "data/${archive}"
+  gcloud storage cp "data/${archive}" "gs://${BUCKET}/data/"
+done
 bash scripts/run_dataproc.sh prepare 2 2018
 bash scripts/run_dataproc.sh run 2 2018 0.1
 for workers in 2 4 6; do
   bash scripts/run_dataproc.sh run "$workers" 2018 1.0
 done
+bash scripts/run_dataproc.sh prepare 4 2008
+bash scripts/run_dataproc.sh run 4 2008 1.0
 ```
 
-La conversion s’effectue une fois par année et attend un chemin Parquet neuf. Le dernier argument de `run` sélectionne la fraction de liens. Chaque exécution écrit dans `gs://${BUCKET}/results/<année>/<fraction>/<workers>w/<run-id>/`. Pour le bonus, utiliser le fichier anglais du 1er mars 2008 et remplacer l’année dans les commandes. Le programme contrôle que l’identifiant choisi correspond au titre « Nantes » ; le lanceur accepte `SEED_PAGE_2008` si nécessaire.
+La conversion s’effectue une fois par année et attend un chemin Parquet neuf. Le dernier argument de `run` sélectionne la fraction de liens. Chaque exécution écrit dans `gs://${BUCKET}/results/<année>/<fraction>/<workers>w/<run-id>/`. Les deux rapports à 4 workers utilisent la même graine Nantes (67453). Le programme vérifie le titre associé à cet identifiant.
 
 
 ## Références
