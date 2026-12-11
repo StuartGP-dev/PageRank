@@ -8,6 +8,7 @@
 !/results/*/*/*w/*/part-*.txt
 !/results/*/*/*w/*/_SUCCESS
 !/results/*/*/top20.txt
+!/results/comparison_2008_2018_1.0.txt
 !/results/tests/networkx_validation.json
 
 .venv/
