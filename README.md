@@ -16,11 +16,11 @@ Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod
 
 ## PageRank et PPR
 
-Le PR donne à chaque page un score global dans le réseau de liens de Wikipédia. Le PPR reprend le même calcul en privilégiant Nantes. Avec le ratio PPR/PR, nous pouvons comparer les deux scores d’une même page. Un ratio de 2 indique que son score double quand la téléportation cible Nantes.
+Le PR mesure l’importance globale d’une page dans le graphe. Le PPR mesure son importance par rapport à notre centre d’intérêt, Nantes. Il tient compte des chemins qui partent de Nantes, y compris ceux qui passent par plusieurs pages. Le ratio PPR/PR fait ressortir les pages dont le score augmente le plus en proportion de leur importance globale. Un ratio de 2 indique que le score double.
 
-Nous initialisons les rangs avec le vecteur de téléportation v. Pour le PR, v est uniforme sur les N pages. Pour le PPR, toute sa masse est sur Nantes. C’est la seule différence entre les deux calculs.
+Nous initialisons les rangs avec le vecteur de téléportation v, uniforme sur les N pages pour le PR et concentré sur Nantes pour le PPR. Ce choix intervient aussi à chaque itération.
 
-À chaque itération, une page répartit 85 % de son rang à parts égales entre ses liens sortants. Les 15 % restants suivent v. Une page sans sortie redistribue tout son rang selon v. Nous appliquons 20 fois la formule suivante.
+Une page qui a des liens sortants répartit 85 % de son rang à parts égales entre ces liens. Les 15 % restants suivent v par téléportation. Une page sans sortie redistribue tout son rang selon v, donc entièrement à Nantes pour le PPR. Nous appliquons 20 fois la formule suivante.
 
 ```text
 r_nouveau(p) = 0,15 × v(p) + 0,85 × (somme des contributions reçues + v(p) × masse des pages sans sortie)
@@ -83,7 +83,7 @@ Sur Wikipédia en anglais en 2018, *United States* est la page la plus centrale 
 | 19 | 11188 | French Revolution | 6,37783e-04 |
 | 20 | 26667 | Spain | 5,99416e-04 |
 
-La première place de Nantes tient en grande partie à notre choix de départ. À chaque tour, la téléportation lui attribue à elle seule 15 % du rang total. Parmi les autres pages bien classées, on trouve la Loire-Atlantique, mais aussi des articles plus généraux sur les communes et les départements de France. Le PPR fait aussi ressortir des articles sans lien évident avec Nantes. Au fil des tours, le rang transmis depuis Nantes se propage le long de plusieurs liens successifs. *United States* reste ainsi bien classée en PPR même si son score est plus faible qu’en PR. Une place élevée dans le classement personnalisé ne suffit donc pas à établir qu’une page est particulièrement liée à Nantes.
+La première place de Nantes tient en grande partie à notre choix de départ. À chaque tour, la téléportation lui attribue à elle seule 15 % du rang total. Parmi les autres pages bien classées, on trouve la Loire-Atlantique, mais aussi des articles plus généraux sur les communes et les départements de France. Le PPR fait aussi ressortir des articles sans lien évident avec Nantes. *United States* reste bien classée en PPR même si son score est plus faible qu’en PR. Une place élevée dans le classement personnalisé ne suffit donc pas à établir qu’une page est particulièrement liée à Nantes.
 
 ### Top 20 du ratio PPR/PR
 
@@ -118,7 +118,7 @@ Un PR très faible peut toutefois suffire à produire un grand ratio, même si l
 
 Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le graphe et calculer les rangs. Chaque lien porte le poids inverse du degré sortant. Nous ajoutons pour chaque page une contribution de poids zéro vers elle-même. Ainsi, même sans lien entrant, elle reste présente après le regroupement. Cette ligne porte aussi l’indicateur de page sans sortie. À chaque tour, `Observation` mesure la somme des rangs, la masse des pages sans sortie et le nombre de pages pendant l’action de checkpoint.
 
-Nous reprenons la jointure locale du cours MapReduce. Une page garde les mêmes liens sortants pendant les 20 tours. Seul son rang change. Nous répartissons donc les liens et les rangs initiaux avec le même hachage de l’identifiant source, sur 96 partitions. Chaque tâche peut associer le rang d’une page à ses liens dans sa propre partition. Le cache permet de réutiliser les liens déjà triés à chaque tour. Le co-partitionnement évite de les redistribuer pour retrouver le rang correspondant. Mettre les liens en cache sans les organiser par source ne suffirait pas à garantir cette jointure locale.
+Nous reprenons le principe du co-partitionnement vu en cours. Contrairement aux RDD, les DataFrames ne disposent pas de la méthode `partitionBy()` pour partitionner les données en mémoire par clé. Nous utilisons donc `repartition()` pour répartir les liens et les rangs initiaux sur 96 partitions avec le même hachage de l’identifiant source. Une page garde les mêmes liens sortants pendant les 20 itérations. Seul son rang change. Chaque tâche peut ainsi associer le rang d’une page à ses liens dans sa propre partition, sans shuffle. Le cache permet de réutiliser les liens déjà triés à chaque itération. Sans ce partitionnement par source, le cache seul ne suffirait pas à éviter le shuffle de la jointure.
 
 Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions restent les mêmes dans toutes les configurations pour faciliter la comparaison.
 
@@ -194,7 +194,7 @@ Dans ces essais, 6 workers donnent le délai le plus court, mais le gain des deu
 
 ## Comparaison avec 2008
 
-Nous comparons les deux graphes complets de Wikipédia en anglais au 1er mars, à partir des rapports Spark à 4 workers. Les tailles des archives compressées proviennent de [WikiLinkGraphs](https://zenodo.org/records/2539424).
+Nous comparons les deux graphes complets de Wikipédia en anglais au 1er mars, à partir des rapports Spark à 4 workers. Nous avons dû décompresser deux fois le fichier de 2008 avant de pouvoir l’exploiter. Les tailles des archives compressées proviennent de [WikiLinkGraphs](https://zenodo.org/records/2539424).
 
 | Graphe | 2008 | 2018 |
 |---|---:|---:|
@@ -290,9 +290,7 @@ United States reste au centre de Wikipédia en anglais selon le PR. Alors que le
 
 On retrouve donc en grande partie les mêmes articles en tête, même si leurs positions changent. Seuls United States, Germany et Italy conservent exactement leur position. World War II passe de la dixième à la deuxième place, tandis qu’England recule de la sixième à la vingtième. Ces deux instantanés montrent qu’un noyau peut persister malgré la croissance du graphe. Ils ne suffisent pas à en faire une propriété générale de PageRank.
 
-En 2008, six pages du top 20 du PR correspondent à des années calendaires (2007, 2006, 2005, 2004, 2003 et 2001). Les quatre plus récentes figurent aussi dans le PPR depuis Nantes. En 2018, aucune année ne figure dans ces deux top 20. En dix ans, les articles ont pu renvoyer à dix années supplémentaires, chacune avec sa propre page. En 2008, des articles sur une élection, une compétition ou la sortie d’un film pouvaient tous transmettre du rang à *2007* par un lien sur la date. Si, en 2018, les références se répartissent entre davantage d’années, le calendrier dans son ensemble peut rester très présent sans qu’une année concentre assez de rang pour entrer dans le top 20.
-
-La façon de rédiger les liens compte aussi. Mentionner une date en texte simple ou créer un lien vers la page de l’événement ne transmet aucun rang directement à la page de l’année. Même à nombre de liens entrants égal, leur poids dépend du rang des pages sources et du nombre de liens sortants entre lesquels elles le partagent. Nos résultats montrent qu’en 2018, d’autres pages devancent toutes les pages d’années dans ces classements. Distinguer une dispersion des références, un changement d’habitudes éditoriales et une progression des autres sujets demanderait d’examiner les liens entrants aux deux dates. Le classement renseigne ainsi sur la place des années dans le réseau de liens, indépendamment de leur importance historique.
+En 2008, six années calendaires figurent dans le top 20 du PR et quatre dans celui du PPR. En 2018, aucune n’apparaît dans ces deux classements, malgré dix années supplémentaires. D’après nos recherches, cette évolution peut notamment s’expliquer par le [changement des règles éditoriales de Wikipédia à partir d’août 2008](https://en.wikipedia.org/wiki/Wikipedia:Date_formatting_and_linking_poll#The_history_of_the_dispute), qui a conduit à limiter les liens vers les dates. Les pages correspondant aux années reçoivent ainsi potentiellement moins de contributions. C’est un bon exemple de l’influence des règles de rédaction de Wikipédia sur le PageRank.
 
 ![Articles présents dans le même top 20 en 2008 et en 2018](img/comparison_2008_2018_1.0.png)
 
