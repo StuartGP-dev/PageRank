@@ -6,27 +6,6 @@ Large Scale Data Management, Pascal Molli.
 
 Nous calculons le PageRank et le PageRank personnalisé depuis Nantes sur le graphe des liens de Wikipédia avec les DataFrames PySpark. Nous comparons les classements et les temps de calcul sur trois configurations de cluster.
 
-## Données
-
-Le fichier [WikiLinkGraphs](https://zenodo.org/records/2539424) du 1er mars 2018 contient les liens de Wikipédia en anglais, redirections résolues. Chaque ligne du TSV donne l’identifiant et le titre des deux articles reliés. Après suppression des doublons, le graphe compte 13 685 337 pages et 163 380 007 liens orientés. Parmi ces pages, 16 420 sont sans lien sortant. Nantes (67453) a 585 liens sortants.
-
-Spark ne peut pas découper le fichier GZIP de 2,4 Go pour le lire en parallèle. Une seule tâche lit donc l’archive. Nous la convertissons une fois en plusieurs fichiers Parquet répartis sur 96 partitions. Les workers peuvent ensuite les lire simultanément.
-
-Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod(hash(source, destination), 10) = 0`. La sélection est reproductible sur les différents clusters. Nous recalculons ensuite les degrés sur cet échantillon de liens. Il contient 6 174 745 pages et 16 338 493 liens. Il comporte davantage de pages sans sortie que le graphe complet, car le filtre peut retirer tous les liens sortants d’une page.
-
-## PageRank et PPR
-
-Le PR mesure l’importance globale d’une page dans le graphe. Le PPR mesure son importance par rapport à notre centre d’intérêt, Nantes. Il tient compte des chemins qui partent de Nantes, y compris ceux qui passent par plusieurs pages. Le ratio PPR/PR fait ressortir les pages dont le score augmente le plus en proportion de leur importance globale. Un ratio de 2 indique que le score double.
-
-Nous initialisons les rangs avec le vecteur de téléportation v, uniforme sur les N pages pour le PR et concentré sur Nantes pour le PPR. Ce choix intervient aussi à chaque itération.
-
-Une page qui a des liens sortants répartit 85 % de son rang à parts égales entre ces liens. Les 15 % restants suivent v par téléportation. Une page sans sortie redistribue tout son rang selon v, donc entièrement à Nantes pour le PPR. Nous appliquons 20 fois la formule suivante.
-
-```text
-r_nouveau(p) = 0,15 × v(p) + 0,85 × (somme des contributions reçues + v(p) × masse des pages sans sortie)
-contribution de u vers p = r(u) / degré_sortant(u)
-```
-
 ## Classements de 2018
 
 Les [rapports Spark](results/2018/1.0) donnent les mêmes classements à 2, 4 et 6 workers malgré les possibles écarts d’arrondi. Les [scores](results/2018/1.0/top20.txt) ci-dessous proviennent du calcul à 2 workers après 20 itérations. Nous n’avons pas vérifié la convergence.
@@ -114,44 +93,6 @@ Le Passage Pommeraye permet de comprendre l’intérêt de comparer chaque page 
 
 Un PR très faible peut toutefois suffire à produire un grand ratio, même si la page reçoit peu de rang depuis Nantes. Nous retenons donc les pages de PR positif dont le PPR atteint au moins la moyenne, soit 1/N (environ 7,31 × 10⁻⁸). Il faut aussi lire ce classement à l’échelle des articles. *Ile de Nantes* et *Île de Nantes* y occupent deux places parce que le graphe distingue leurs identifiants.
 
-## Partitionnement et plan Spark
-
-Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le graphe et calculer les rangs. Chaque lien porte le poids inverse du degré sortant. Nous ajoutons pour chaque page une contribution de poids zéro vers elle-même. Ainsi, même sans lien entrant, elle reste présente après le regroupement. Cette ligne porte aussi l’indicateur de page sans sortie. À chaque tour, `Observation` mesure la somme des rangs, la masse des pages sans sortie et le nombre de pages pendant l’action de checkpoint.
-
-Nous reprenons le principe du co-partitionnement vu en cours. Contrairement aux RDD, les DataFrames ne disposent pas de la méthode `partitionBy()` pour partitionner les données en mémoire par clé. Nous utilisons donc `repartition()` pour répartir les liens et les rangs initiaux sur 96 partitions avec le même hachage de l’identifiant source. Une page garde les mêmes liens sortants pendant les 20 itérations. Seul son rang change. Chaque tâche peut ainsi associer le rang d’une page à ses liens dans sa propre partition, sans shuffle. Le cache permet de réutiliser les liens déjà triés à chaque itération. Sans ce partitionnement par source, le cache seul ne suffirait pas à éviter le shuffle de la jointure.
-
-Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions restent les mêmes dans toutes les configurations pour faciliter la comparaison.
-
-Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint évite que le plan s’allonge à chaque itération.
-
-Voici le plan du PR enregistré au deuxième tour sur le graphe complet avec deux workers. Il montre l’état après un premier checkpoint.
-
-```text
-== Physical Plan ==
-CollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(dangling#1296 as double))) AS dangling_mass#1307, count(1) AS pages#1309L]
-+- *(4) HashAggregate(keys=[page#1285L], functions=[sum(c#1286), max(dangling#796)])
-   +- Exchange hashpartitioning(page#1285L, 96), ENSURE_REQUIREMENTS, [plan_id=549]
-      +- *(3) HashAggregate(keys=[page#1285L], functions=[partial_sum(c#1286), partial_max(dangling#796)])
-         +- *(3) Project [dest#139L AS page#1285L, (rank#1153 * weight#795) AS c#1286, dangling#796]
-            +- *(3) SortMergeJoin [page#138L], [page#1138L], Inner
-               :- *(1) Filter isnotnull(page#138L)
-               :  +- InMemoryTableScan [page#138L, dest#139L, weight#795, dangling#796], [isnotnull(page#138L)]
-               :        +- InMemoryRelation [page#138L, dest#139L, weight#795, dangling#796], StorageLevel(disk, memory, deserialized, 1 replicas)
-               :              +- *(1) Scan ExistingRDD[page#138L,dest#139L,weight#795,dangling#796]
-               +- *(2) Sort [page#1138L ASC NULLS FIRST], false, 0
-                  +- *(2) Project [page#1138L, rank#1153]
-                     +- *(2) Filter isnotnull(page#1138L)
-                        +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]
-```
-
-Le plan se lit de bas en haut. Ses deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les dix plans archivés (tour 2 de chaque algorithme pour les cinq essais) présentent cette structure. On voit ainsi que le co-partitionnement évite un échange avant la jointure. Pour chiffrer le temps gagné grâce au co-partitionnement, il aurait fallu chronométrer aussi une version sans cette optimisation. [Implémentation](src/pagerank.py)
-
-## Validation sur sept pages
-
-Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Les erreurs maximales mesurées sont de 2,78 × 10⁻¹⁷ en PR et de 5,55 × 10⁻¹⁷ en PPR. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
-
-Sur les quatre essais de 2018 et celui de 2008, nous avons aussi vérifié les 20 itérations de chaque algorithme, soit 200 itérations au total. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 reste inférieur à 4,25 × 10⁻¹².
-
 ## Performances sur Dataproc
 
 Le lanceur configure un master et 2, 4 ou 6 workers de type `n2-standard-4` (4 vCPU, 16 Go de mémoire par machine), avec des disques de démarrage de 100 Go. Cela représente respectivement 3, 5 ou 7 machines et 12, 20 ou 28 vCPU. Il demande un exécuteur par worker, 3 cœurs et 8 Go par exécuteur, avec allocation dynamique désactivée. L’image configurée par défaut est `2.2-debian12`. Les rapports indiquent Spark 3.5.3 et 96 partitions dans les cinq essais.
@@ -191,6 +132,38 @@ Avec 4 workers, les 20 tours prennent moins de la moitié du temps mesuré avec 
 De 4 à 6 workers, nous mobilisons 50 % de ressources supplémentaires pour réduire de 17 à 18 % le temps des 20 tours, contre 33 % si le gain était proportionnel. Avec 96 partitions dans les deux cas, les cœurs supplémentaires permettent d’exécuter davantage de tâches en parallèle. Ils ne suppriment ni les communications entre machines lors du shuffle par destination, ni l’attente des dernières tâches avant de terminer le checkpoint sur HDFS. À mesure que le calcul local raccourcit, ces étapes peuvent représenter une plus grande part du tour.
 
 Dans ces essais, 6 workers donnent le délai le plus court, mais le gain des deux derniers workers est plus modeste que celui des deux précédents. Le choix du nombre de workers dépend donc du temps que l’on souhaite gagner et des ressources que l’on peut y consacrer. Nous n’avons exécuté le calcul qu’une fois par configuration. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes. Sans mesures du réseau ni des entrées-sorties par étape, nous ne pouvons pas attribuer le ralentissement des gains à un coût précis.
+
+## Partitionnement et plan Spark
+
+Dans `src/pagerank.py`, nous utilisons les DataFrames PySpark pour construire le graphe et calculer les rangs. Chaque lien porte le poids inverse du degré sortant. Nous ajoutons pour chaque page une contribution de poids zéro vers elle-même. Ainsi, même sans lien entrant, elle reste présente après le regroupement. Cette ligne porte aussi l’indicateur de page sans sortie. À chaque tour, `Observation` mesure la somme des rangs, la masse des pages sans sortie et le nombre de pages pendant l’action de checkpoint.
+
+Nous reprenons le principe du co-partitionnement vu en cours. Contrairement aux RDD, les DataFrames ne disposent pas de la méthode `partitionBy()` pour partitionner les données en mémoire par clé. Nous utilisons donc `repartition()` pour répartir les liens et les rangs initiaux sur 96 partitions avec le même hachage de l’identifiant source. Une page garde les mêmes liens sortants pendant les 20 itérations. Seul son rang change. Chaque tâche peut ainsi associer le rang d’une page à ses liens dans sa propre partition, sans shuffle. Le cache permet de réutiliser les liens déjà triés à chaque itération. Sans ce partitionnement par source, le cache seul ne suffirait pas à éviter le shuffle de la jointure.
+
+Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique pour conserver une jointure par tri-fusion. Les 96 partitions restent les mêmes dans toutes les configurations pour faciliter la comparaison.
+
+Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint évite que le plan s’allonge à chaque itération.
+
+Voici le plan du PR enregistré au deuxième tour sur le graphe complet avec deux workers. Il montre l’état après un premier checkpoint.
+
+```text
+== Physical Plan ==
+CollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(dangling#1296 as double))) AS dangling_mass#1307, count(1) AS pages#1309L]
++- *(4) HashAggregate(keys=[page#1285L], functions=[sum(c#1286), max(dangling#796)])
+   +- Exchange hashpartitioning(page#1285L, 96), ENSURE_REQUIREMENTS, [plan_id=549]
+      +- *(3) HashAggregate(keys=[page#1285L], functions=[partial_sum(c#1286), partial_max(dangling#796)])
+         +- *(3) Project [dest#139L AS page#1285L, (rank#1153 * weight#795) AS c#1286, dangling#796]
+            +- *(3) SortMergeJoin [page#138L], [page#1138L], Inner
+               :- *(1) Filter isnotnull(page#138L)
+               :  +- InMemoryTableScan [page#138L, dest#139L, weight#795, dangling#796], [isnotnull(page#138L)]
+               :        +- InMemoryRelation [page#138L, dest#139L, weight#795, dangling#796], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :              +- *(1) Scan ExistingRDD[page#138L,dest#139L,weight#795,dangling#796]
+               +- *(2) Sort [page#1138L ASC NULLS FIRST], false, 0
+                  +- *(2) Project [page#1138L, rank#1153]
+                     +- *(2) Filter isnotnull(page#1138L)
+                        +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]
+```
+
+Le plan se lit de bas en haut. Ses deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les dix plans archivés (tour 2 de chaque algorithme pour les cinq essais) présentent cette structure. On voit ainsi que le co-partitionnement évite un échange avant la jointure. Pour chiffrer le temps gagné grâce au co-partitionnement, il aurait fallu chronométrer aussi une version sans cette optimisation. [Implémentation](src/pagerank.py)
 
 ## Comparaison avec 2008
 
@@ -314,6 +287,33 @@ Les scores complets figurent dans les top 20 de [2008](results/2008/1.0/top20.tx
 Nous utilisons la même configuration pour les deux graphes, avec quatre workers et 96 partitions. En 2018, les 20 tours prennent environ 2,6 fois plus de temps pour les deux algorithmes, alors que le nombre de liens a été multiplié par 3,25. Chaque lien produit bien une contribution, mais le temps d’un tour dépend aussi de la façon dont Spark distribue le travail. Avec le même nombre de partitions, le lancement des tâches peut peser proportionnellement moins lourd quand chacune traite plus de liens. En revanche, regrouper les contributions par destination et écrire les rangs de toutes les pages au checkpoint reste nécessaire à chaque tour.
 
 La préparation augmente moins vite que les itérations d’une année à l’autre. Construire et partitionner le graphe est un coût payé une seule fois, alors que le surcoût de chaque tour se répète vingt fois en PR, puis vingt fois en PPR. C’est ce qui rend la réutilisation des liens déjà partitionnés particulièrement intéressante sur le grand graphe. Avec une exécution par année et des durées mesurées pour des étapes entières, nous pouvons comparer ces coûts, mais pas isoler la part du lancement des tâches, des échanges ou des écritures.
+
+## Données
+
+Le fichier [WikiLinkGraphs](https://zenodo.org/records/2539424) du 1er mars 2018 contient les liens de Wikipédia en anglais, redirections résolues. Chaque ligne du TSV donne l’identifiant et le titre des deux articles reliés. Après suppression des doublons, le graphe compte 13 685 337 pages et 163 380 007 liens orientés. Parmi ces pages, 16 420 sont sans lien sortant. Nantes (67453) a 585 liens sortants.
+
+Spark ne peut pas découper le fichier GZIP de 2,4 Go pour le lire en parallèle. Une seule tâche lit donc l’archive. Nous la convertissons une fois en plusieurs fichiers Parquet répartis sur 96 partitions. Les workers peuvent ensuite les lire simultanément.
+
+Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod(hash(source, destination), 10) = 0`. La sélection est reproductible sur les différents clusters. Nous recalculons ensuite les degrés sur cet échantillon de liens. Il contient 6 174 745 pages et 16 338 493 liens. Il comporte davantage de pages sans sortie que le graphe complet, car le filtre peut retirer tous les liens sortants d’une page.
+
+## PageRank et PPR
+
+Le PR mesure l’importance globale d’une page dans le graphe. Le PPR mesure son importance par rapport à notre centre d’intérêt, Nantes. Il tient compte des chemins qui partent de Nantes, y compris ceux qui passent par plusieurs pages. Le ratio PPR/PR fait ressortir les pages dont le score augmente le plus en proportion de leur importance globale. Un ratio de 2 indique que le score double.
+
+Nous initialisons les rangs avec le vecteur de téléportation v, uniforme sur les N pages pour le PR et concentré sur Nantes pour le PPR. Ce choix intervient aussi à chaque itération.
+
+Une page qui a des liens sortants répartit 85 % de son rang à parts égales entre ces liens. Les 15 % restants suivent v par téléportation. Une page sans sortie redistribue tout son rang selon v, donc entièrement à Nantes pour le PPR. Nous appliquons 20 fois la formule suivante.
+
+```text
+r_nouveau(p) = 0,15 × v(p) + 0,85 × (somme des contributions reçues + v(p) × masse des pages sans sortie)
+contribution de u vers p = r(u) / degré_sortant(u)
+```
+
+## Validation sur sept pages
+
+Le graphe de test contient une page sans sortie, une page sans entrée, une boucle, une composante séparée et un lien fourni deux fois. Nous comparons les rangs page par page avec NetworkX, en imposant les mêmes 20 mises à jour et la même redistribution des puits. Pour le PPR de ce petit graphe, la graine est la page 1. Le test exige une erreur absolue maximale inférieure à 10⁻¹⁰ et une somme des rangs égale à 1 à 10⁻⁸ près. Les erreurs maximales mesurées sont de 2,78 × 10⁻¹⁷ en PR et de 5,55 × 10⁻¹⁷ en PPR. Le [résultat du test](results/tests/networkx_validation.json) donne les deux scores et leur écart pour chaque page.
+
+Sur les quatre essais de 2018 et celui de 2008, nous avons aussi vérifié les 20 itérations de chaque algorithme, soit 200 itérations au total. Le nombre de pages reste constant pour chaque graphe et l’écart maximal entre la somme des rangs et 1 reste inférieur à 4,25 × 10⁻¹².
 
 ## Reproduction
 
