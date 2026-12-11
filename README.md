@@ -1,6 +1,6 @@
 # PageRank
 
-Khalil MHEDHBI, Ilef MHABRECH, Yanis DABIN — M2 ATAL, Nantes Université
+Khalil MHEDHBI, Ilef MHABRECH, Yanis DABIN (M2 ATAL, Nantes Université)
 
 Large Scale Data Management, Pascal Molli.
 
@@ -56,7 +56,7 @@ Les [rapports Spark](results/2018/1.0) donnent les mêmes classements à 2, 4 et
 | 19 | 25391 | Russia | 3,79828e-04 |
 | 20 | 9316 | England | 3,79729e-04 |
 
-Sur Wikipédia en anglais en 2018, *United States* est la page la plus centrale selon le PR. On pourrait chercher à expliquer ce résultat en comptant les liens qui pointent vers elle. Ce décompte serait incomplet. Deux pages qui citent les États-Unis peuvent leur transmettre des parts de rang très différentes, selon leur propre rang et le nombre de liens entre lesquels elles le partagent. La présence de *List of sovereign states* parmi les premiers articles illustre bien ce que mesure le calcul. Une liste peut occuper une place centrale au même titre qu’un pays ou un événement historique. Pour savoir quels articles contribuent le plus au rang des États-Unis, il faudrait examiner les liens entrants de cette page et le poids de chaque contribution.
+Sur Wikipédia en anglais en 2018, *United States* est la page la plus centrale selon le PR. Le nombre de liens entrants ne suffit pas à expliquer ce résultat. Deux pages qui citent les États-Unis peuvent leur transmettre des parts de rang très différentes, selon leur propre rang et le nombre de liens entre lesquels elles le partagent. La présence de *List of sovereign states* parmi les premiers articles illustre bien ce que mesure le calcul. Une liste peut occuper une place centrale au même titre qu’un pays ou un événement historique. Pour savoir quels articles contribuent le plus au rang des États-Unis, il faudrait examiner les liens entrants de cette page et le poids de chaque contribution.
 
 ### Top 20 du PageRank personnalisé depuis Nantes
 
@@ -83,7 +83,7 @@ Sur Wikipédia en anglais en 2018, *United States* est la page la plus centrale 
 | 19 | 11188 | French Revolution | 6,37783e-04 |
 | 20 | 26667 | Spain | 5,99416e-04 |
 
-La première place de Nantes tient en grande partie à notre choix de départ. À chaque tour, la téléportation lui attribue à elle seule 15 % du rang total. Ce sont donc les autres pages qui nous apprennent le plus sur le graphe. On y trouve à la fois la Loire-Atlantique, qui situe la ville, et les articles sur les communes et les départements de France, qui la replacent dans un cadre administratif plus large. La personnalisation porte aussi au-delà de ce contexte. Au fil des tours, le rang transmis depuis Nantes se propage le long de plusieurs liens successifs. *United States* reste ainsi bien classée en PPR alors que son score est même plus faible qu’en PR. Une place élevée dans le classement personnalisé ne suffit donc pas à établir qu’une page est particulièrement liée à Nantes.
+La première place de Nantes tient en grande partie à notre choix de départ. À chaque tour, la téléportation lui attribue à elle seule 15 % du rang total. Parmi les autres pages bien classées, on trouve la Loire-Atlantique, mais aussi des articles plus généraux sur les communes et les départements de France. Le PPR fait aussi ressortir des articles sans lien évident avec Nantes. Au fil des tours, le rang transmis depuis Nantes se propage le long de plusieurs liens successifs. *United States* reste ainsi bien classée en PPR même si son score est plus faible qu’en PR. Une place élevée dans le classement personnalisé ne suffit donc pas à établir qu’une page est particulièrement liée à Nantes.
 
 ### Top 20 du ratio PPR/PR
 
@@ -124,7 +124,7 @@ Nous désactivons l’AQE pour garder ce découpage et le broadcast automatique 
 
 Après la jointure, la clé devient la destination. Plusieurs sources situées dans des partitions différentes peuvent viser la même page. Spark doit donc redistribuer les sommes partielles. Cette agrégation partitionne les nouveaux rangs par identifiant de page pour le tour suivant. Un `checkpoint(eager=True)` les écrit sur HDFS dans le cluster et coupe la lignée. Le tour suivant relit ces rangs sans reconstruire tous les tours précédents. Le cache des liens évite des lectures répétées, tandis que le checkpoint évite que le plan s’allonge à chaque itération.
 
-Voici le plan PR enregistré au deuxième tour, à 100 % et deux workers. Il montre l’état après un premier checkpoint.
+Voici le plan du PR enregistré au deuxième tour sur le graphe complet avec deux workers. Il montre l’état après un premier checkpoint.
 
 ```text
 == Physical Plan ==
@@ -144,7 +144,7 @@ CollectMetrics PR_2, [sum(rank#1300) AS mass#1305, sum((rank#1300 * cast(danglin
                         +- *(2) Scan ExistingRDD[page#1138L,rank#1153,dangling#1149]
 ```
 
-En lisant de bas en haut, les deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les dix plans archivés (tour 2 de chaque algorithme pour les cinq essais) présentent cette structure. Nous pouvons donc vérifier quel échange a été évité. Pour chiffrer le temps gagné grâce au co-partitionnement, il aurait fallu chronométrer aussi une version sans cette optimisation. [Implémentation](src/pagerank.py)
+Le plan se lit de bas en haut. Ses deux entrées alimentent `SortMergeJoin` sans `Exchange`. Le `Sort` des rangs est local à chaque partition. Le seul `Exchange` est entre les deux agrégations, après le renommage de `dest` en `page`. Le programme vérifie le plan à chaque itération. Les dix plans archivés (tour 2 de chaque algorithme pour les cinq essais) présentent cette structure. On voit ainsi que le co-partitionnement évite un échange avant la jointure. Pour chiffrer le temps gagné grâce au co-partitionnement, il aurait fallu chronométrer aussi une version sans cette optimisation. [Implémentation](src/pagerank.py)
 
 ## Validation sur sept pages
 
@@ -176,7 +176,7 @@ Avec 2 workers, la préparation prend 134,31 s. L’initialisation dure 1,84 s p
 
 Les classements du PR et du PPR diffèrent nettement, alors que leurs durées moyennes restent à moins de 0,6 s l’une de l’autre par tour. Concentrer la téléportation sur Nantes change les valeurs propagées. Spark parcourt toujours les mêmes liens, joint les mêmes partitions et additionne les contributions par destination. La proximité des temps est donc cohérente avec le travail demandé aux workers. Le léger avantage systématique du PPR est plus difficile à interpréter. Nous l’exécutons toujours en second, dans un environnement déjà initialisé où des partitions peuvent encore être en mémoire. Avec cet ordre fixe, nous ne pouvons pas isoler cet effet.
 
-Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par celle à la configuration étudiée, hors préparation et initialisation. À charge constante, une accélération linéaire donnerait un facteur égal au nombre de workers divisé par deux.
+Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par la durée des mêmes tours avec la configuration étudiée, hors préparation et initialisation. À charge constante, une accélération linéaire donnerait un facteur égal au nombre de workers divisé par deux.
 
 | Workers | PR, 20 tours | PR par tour (moy.) | PPR, 20 tours | PPR par tour (moy.) | Speedup PR | Speedup PPR |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -186,11 +186,11 @@ Nous calculons le speedup en divisant la durée des 20 tours à 2 workers par ce
 
 ![Accélération par rapport à deux workers](img/speedup_2018_1.0.png)
 
-Doubler le nombre de workers fait plus que diviser le temps par deux. Même le tour de PR le plus lent à 4 workers (19,96 s) dure moins de la moitié du tour le plus rapide à 2 workers (41,26 s). Ajouter deux exécuteurs double à la fois le nombre de cœurs et la mémoire disponible à l’échelle du cluster. Si davantage de partitions du graphe tiennent en mémoire, chaque tour peut relire ses liens en cache sans passer aussi souvent par le disque. Les agrégations pourraient aussi écrire moins de données intermédiaires sur disque (*disk spill*). Ces deux mécanismes expliqueraient comment le gain peut dépasser la référence linéaire. Les rapports ne mesurent ni l’occupation du cache ni le volume de spill.
+Avec 4 workers, les 20 tours prennent moins de la moitié du temps mesuré avec 2 workers. Même le tour de PR le plus lent à 4 workers (19,96 s) dure moins de la moitié du tour le plus rapide à 2 workers (41,26 s). Ajouter deux exécuteurs double à la fois le nombre de cœurs et la mémoire disponible à l’échelle du cluster. Si davantage de partitions du graphe tiennent en mémoire, chaque tour peut relire ses liens en cache sans passer aussi souvent par le disque. Les agrégations pourraient aussi écrire moins de données intermédiaires sur disque (*disk spill*). Ces deux mécanismes expliqueraient comment le gain peut dépasser la référence linéaire. Les rapports ne mesurent ni l’occupation du cache ni le volume de spill.
 
 De 4 à 6 workers, nous mobilisons 50 % de ressources supplémentaires pour réduire de 17 à 18 % le temps des 20 tours, contre 33 % si le gain était proportionnel. Avec 96 partitions dans les deux cas, les cœurs supplémentaires permettent d’exécuter davantage de tâches en parallèle. Ils ne suppriment ni les communications entre machines lors du shuffle par destination, ni l’attente des dernières tâches avant de terminer le checkpoint sur HDFS. À mesure que le calcul local raccourcit, ces étapes peuvent représenter une plus grande part du tour.
 
-Dans ces essais, 6 workers donnent le délai le plus court, mais le gain des deux derniers workers est plus modeste que celui des deux précédents. Le choix dépend donc du temps que l’on cherche à gagner pour les ressources engagées. Nous avons une seule exécution par configuration. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes. Sans mesures du réseau ni des entrées-sorties par étape, nous ne pouvons pas attribuer le ralentissement des gains à un coût précis.
+Dans ces essais, 6 workers donnent le délai le plus court, mais le gain des deux derniers workers est plus modeste que celui des deux précédents. Le choix du nombre de workers dépend donc du temps que l’on souhaite gagner et des ressources que l’on peut y consacrer. Nous n’avons exécuté le calcul qu’une fois par configuration. Les 20 tours partagent le même cache et ne constituent pas des répétitions indépendantes. Sans mesures du réseau ni des entrées-sorties par étape, nous ne pouvons pas attribuer le ralentissement des gains à un coût précis.
 
 ## Comparaison avec 2008
 
@@ -209,7 +209,7 @@ En dix ans, le nombre de pages a été multiplié par 3,72 et le nombre de liens
 
 Les tableaux reprennent les titres de chaque instantané dans l’ordre des rapports à 4 workers. Dans chaque tableau, l’italique signale les articles présents dans les deux top 20, quel que soit leur rang. Nous les comparons par identifiant de page.
 
-### PageRank classique — top 20 comparés
+### Comparaison des top 20 du PageRank classique
 
 | Rang | 2008 | 2018 |
 |---:|---|---|
@@ -234,7 +234,7 @@ Les tableaux reprennent les titres de chaque instantané dans l’ordre des rapp
 | 19 | Spain | Russia |
 | 20 | 2001 | *England* |
 
-### PageRank personnalisé depuis Nantes — top 20 comparés
+### Comparaison des top 20 du PPR depuis Nantes
 
 | Rang | 2008 | 2018 |
 |---:|---|---|
@@ -259,7 +259,7 @@ Les tableaux reprennent les titres de chaque instantané dans l’ordre des rapp
 | 19 | 2004 | French Revolution |
 | 20 | *Pays de la Loire* | Spain |
 
-### Ratio PPR/PR — top 20 comparés
+### Comparaison des top 20 du ratio PPR/PR
 
 | Rang | 2008 | 2018 |
 |---:|---|---|
@@ -288,19 +288,19 @@ Les tableaux reprennent les titres de chaque instantané dans l’ordre des rapp
 
 United States reste au centre de Wikipédia en anglais selon le PR. Alors que le nombre de pages a été multiplié par 3,72, douze identifiants figurent toujours parmi les vingt premiers. Ce noyau comprend notamment United Kingdom, Germany et Japan, ainsi qu’un sujet international comme World War II. Des articles de domaines très différents peuvent renvoyer à un même pays ou à un même événement. Le maintien de ces pages en tête suggère qu’elles continuent de recevoir une part importante du rang transmis à travers le graphe, même si les sources de ces contributions ont pu changer.
 
-La stabilité porte surtout sur la présence dans le groupe de tête. Seuls United States, Germany et Italy conservent exactement leur position. World War II passe de la dixième à la deuxième place, tandis qu’England recule de la sixième à la vingtième. Ces deux instantanés montrent qu’un noyau peut persister malgré la croissance du graphe. Ils ne suffisent pas à en faire une propriété générale de PageRank.
+On retrouve donc en grande partie les mêmes articles en tête, même si leurs positions changent. Seuls United States, Germany et Italy conservent exactement leur position. World War II passe de la dixième à la deuxième place, tandis qu’England recule de la sixième à la vingtième. Ces deux instantanés montrent qu’un noyau peut persister malgré la croissance du graphe. Ils ne suffisent pas à en faire une propriété générale de PageRank.
 
-Les six années du top 20 de 2008 (2007, 2006, 2005, 2004, 2003 et 2001) offrent un autre éclairage. Les quatre plus récentes figurent aussi dans le PPR depuis Nantes. En 2018, aucune année ne figure dans ces deux top 20. Dix années de plus, c’est autant de dates supplémentaires auxquelles les articles peuvent renvoyer. Pourquoi aucune ne se hisse-t-elle dans les vingt premières ? Chaque année a sa propre page. En 2008, des articles sur une élection, une compétition ou la sortie d’un film pouvaient tous transmettre du rang à *2007* en liant simplement la date. Si, en 2018, les références se répartissent entre davantage d’années, le calendrier dans son ensemble peut rester très présent sans qu’une année concentre assez de rang pour entrer dans le top 20.
+En 2008, six pages du top 20 du PR correspondent à des années calendaires (2007, 2006, 2005, 2004, 2003 et 2001). Les quatre plus récentes figurent aussi dans le PPR depuis Nantes. En 2018, aucune année ne figure dans ces deux top 20. En dix ans, les articles ont pu renvoyer à dix années supplémentaires, chacune avec sa propre page. En 2008, des articles sur une élection, une compétition ou la sortie d’un film pouvaient tous transmettre du rang à *2007* par un lien sur la date. Si, en 2018, les références se répartissent entre davantage d’années, le calendrier dans son ensemble peut rester très présent sans qu’une année concentre assez de rang pour entrer dans le top 20.
 
-La façon de rédiger les liens compte aussi. Mentionner une date en texte simple ou créer un lien vers la page de l’événement ne transmet aucun rang directement à la page de l’année. Même à nombre de liens entrants égal, leur poids dépend du rang des pages sources et du nombre de liens sortants entre lesquels elles le partagent. Ce que nos résultats établissent, c’est que d’autres pages devancent désormais toutes les années. Distinguer une dispersion des références, un changement d’habitudes éditoriales et une progression des autres sujets demanderait d’examiner les liens entrants aux deux dates. Le classement renseigne ainsi sur la place des années dans le réseau de liens, indépendamment de leur importance historique.
+La façon de rédiger les liens compte aussi. Mentionner une date en texte simple ou créer un lien vers la page de l’événement ne transmet aucun rang directement à la page de l’année. Même à nombre de liens entrants égal, leur poids dépend du rang des pages sources et du nombre de liens sortants entre lesquels elles le partagent. Nos résultats montrent qu’en 2018, d’autres pages devancent toutes les pages d’années dans ces classements. Distinguer une dispersion des références, un changement d’habitudes éditoriales et une progression des autres sujets demanderait d’examiner les liens entrants aux deux dates. Le classement renseigne ainsi sur la place des années dans le réseau de liens, indépendamment de leur importance historique.
 
 ![Articles présents dans le même top 20 en 2008 et en 2018](img/comparison_2008_2018_1.0.png)
 
-Vu depuis Nantes, le contexte administratif reste bien visible. Nantes reçoit la téléportation à chaque tour, ce qui aide à comprendre sa première place aux deux dates. Le maintien de Departments of France et de Communes of France aux deux places suivantes est plus instructif, car ces pages reçoivent leur rang par les liens. Sur les dix pages communes du PPR, seule Latin (17ᵉ) garde exactement son rang en plus du trio de tête. Pays de la Loire passe ainsi de la vingtième à la dixième place. La présence simultanée de Loire-Atlantique et de United States rappelle que le score brut dépend à la fois des chemins issus de Nantes et de la centralité des pages qu’ils rejoignent.
+Les pages sur les divisions administratives françaises restent en tête du PPR depuis Nantes. Nantes reçoit la téléportation à chaque tour, ce qui aide à comprendre sa première place aux deux dates. Le maintien de Departments of France et de Communes of France aux deux places suivantes est plus instructif, car ces pages reçoivent leur rang par les liens. Parmi les dix pages communes aux deux top 20 du PPR, seules les trois premières et *Latin* (17ᵉ) gardent leur rang. Pays de la Loire passe ainsi de la vingtième à la dixième place. La présence simultanée de Loire-Atlantique et de United States rappelle que le score brut dépend à la fois des chemins issus de Nantes et de la centralité des pages qu’ils rejoignent.
 
-Le ratio pose une question différente. Pour quelle page le choix de Nantes augmente-t-il le plus le score par rapport à son PR habituel ? En 2018, le Passage Pommeraye est absent du top 20 du PPR brut et pourtant sixième au ratio. Il était troisième en 2008. Les deux seuls identifiants communs sont donc Passage Pommeraye et Nantes, et seule Nantes garde son rang. Le Théâtre Graslin et les Machines of the Isle of Nantes ressortent en 2008, le Palais de la Bourse et la Tour Bretagne en 2018. Le thème du patrimoine nantais reste reconnaissable alors que les pages qui le représentent le mieux selon cette mesure changent. Un changement du PPR local, du PR global ou du seuil d’admission (1/N) peut modifier ce classement.
+Le ratio indique quelles pages gagnent le plus en proportion de leur PR quand la téléportation cible Nantes. En 2018, le Passage Pommeraye est absent du top 20 du PPR brut et pourtant sixième au ratio. Il était troisième en 2008. Les deux seuls identifiants communs sont donc Passage Pommeraye et Nantes, et seule Nantes garde son rang. Le Théâtre Graslin et les Machines of the Isle of Nantes ressortent en 2008, le Palais de la Bourse et la Tour Bretagne en 2018. Le thème du patrimoine nantais reste reconnaissable alors que les pages qui le représentent le mieux selon cette mesure changent. Un changement du PPR local, du PR global ou du seuil d’admission (1/N) peut modifier ce classement.
 
-Le château des ducs de Bretagne montre aussi la limite d’une comparaison par identifiant. Le même monument figure au quatrième rang du ratio en 2008 sous le titre *Castle of the Dukes of Brittany* (12482226), puis au troisième en 2018 sous le titre *Château des Ducs de Bretagne* (15757179). Il compte donc comme une sortie et une entrée. Au total, l’ancrage administratif de Nantes persiste, tandis que le détail de son voisinage dans Wikipédia se renouvelle. Ces mouvements décrivent les pages et les liens des deux graphes. À eux seuls, ils ne permettent de dater ni la création d’un article ni un changement dans la ville.
+Le château des ducs de Bretagne montre aussi la limite d’une comparaison par identifiant. Le même monument figure au quatrième rang du ratio en 2008 sous le titre *Castle of the Dukes of Brittany* (12482226), puis au troisième en 2018 sous le titre *Château des Ducs de Bretagne* (15757179). Il compte donc comme une sortie et une entrée. Les mêmes pages administratives restent en tête du PPR, mais les articles que le ratio associe le plus fortement à Nantes ont beaucoup changé en dix ans. Ces mouvements décrivent les pages et les liens des deux graphes. À eux seuls, ils ne permettent de dater ni la création d’un article ni un changement dans la ville.
 
 Les scores complets figurent dans les top 20 de [2008](results/2008/1.0/top20.txt) et de [2018](results/2018/1.0/top20.txt). Le [comparatif à 4 workers](results/comparison_2008_2018_1.0.txt) détaille les rangs aux deux dates, les entrées et les sorties.
 
@@ -313,7 +313,7 @@ Les scores complets figurent dans les top 20 de [2008](results/2008/1.0/top20.tx
 
 ![Préparation et durée moyenne par itération en 2008 et 2018 à 4 workers](img/performance_2008_2018_1.0.png)
 
-Ici, les quatre workers et les 96 partitions sont les mêmes pour les deux années. Ce qui change, c’est le graphe à traiter. En 2018, les 20 tours prennent environ 2,6 fois plus de temps pour les deux algorithmes, alors que le nombre de liens a été multiplié par 3,25. Chaque lien produit bien une contribution, mais le temps d’un tour dépend aussi de la façon dont Spark distribue le travail. Avec le même nombre de partitions, le lancement des tâches peut peser proportionnellement moins lourd quand chacune traite plus de liens. En revanche, regrouper les contributions par destination et écrire les rangs de toutes les pages au checkpoint reste nécessaire à chaque tour.
+Nous utilisons la même configuration pour les deux graphes, avec quatre workers et 96 partitions. En 2018, les 20 tours prennent environ 2,6 fois plus de temps pour les deux algorithmes, alors que le nombre de liens a été multiplié par 3,25. Chaque lien produit bien une contribution, mais le temps d’un tour dépend aussi de la façon dont Spark distribue le travail. Avec le même nombre de partitions, le lancement des tâches peut peser proportionnellement moins lourd quand chacune traite plus de liens. En revanche, regrouper les contributions par destination et écrire les rangs de toutes les pages au checkpoint reste nécessaire à chaque tour.
 
 La préparation augmente moins vite que les itérations d’une année à l’autre. Construire et partitionner le graphe est un coût payé une seule fois, alors que le surcoût de chaque tour se répète vingt fois en PR, puis vingt fois en PPR. C’est ce qui rend la réutilisation des liens déjà partitionnés particulièrement intéressante sur le grand graphe. Avec une exécution par année et des durées mesurées pour des étapes entières, nous pouvons comparer ces coûts, mais pas isoler la part du lancement des tâches, des échanges ou des écritures.
 
@@ -351,7 +351,7 @@ bash scripts/run_dataproc.sh prepare 4 2008
 bash scripts/run_dataproc.sh run 4 2008 1.0
 ```
 
-La conversion s’effectue une fois par année et attend un chemin Parquet neuf. Le dernier argument de `run` sélectionne la fraction de liens. Chaque exécution écrit dans `gs://${BUCKET}/results/<année>/<fraction>/<workers>w/<run-id>/`. Les deux rapports à 4 workers utilisent la même graine Nantes (67453). Le programme vérifie le titre associé à cet identifiant.
+Pour chaque année, la conversion s’effectue une seule fois et nécessite un chemin de sortie Parquet qui n’existe pas encore. Le dernier argument de `run` sélectionne la fraction de liens. Chaque exécution écrit dans `gs://${BUCKET}/results/<année>/<fraction>/<workers>w/<run-id>/`. Les deux rapports à 4 workers utilisent la même graine Nantes (67453). Le programme vérifie le titre associé à cet identifiant.
 
 
 ## Références
