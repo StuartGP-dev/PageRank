@@ -16,7 +16,7 @@ Pour le premier essai, nous retenons environ 10 % des liens avec le filtre `pmod
 
 ## PageRank et PPR
 
-Le PR mesure l’importance globale d’une page dans le réseau de liens de Wikipédia. Le PPR mesure son importance du point de vue de Nantes. Le ratio PPR/PR rapporte cette importance à son importance globale. Un ratio de 2 signifie que la page obtient un score deux fois plus élevé depuis Nantes.
+Le PR donne à chaque page un score global dans le réseau de liens de Wikipédia. Le PPR reprend le même calcul en privilégiant Nantes. Avec le ratio PPR/PR, nous pouvons comparer les deux scores d’une même page. Un ratio de 2 indique que son score double quand la téléportation cible Nantes.
 
 Nous initialisons les rangs avec le vecteur de téléportation v. Pour le PR, v est uniforme sur les N pages. Pour le PPR, toute sa masse est sur Nantes. C’est la seule différence entre les deux calculs.
 
@@ -56,7 +56,7 @@ Les [rapports Spark](results/2018/1.0) donnent les mêmes classements à 2, 4 et
 | 19 | 25391 | Russia | 3,79828e-04 |
 | 20 | 9316 | England | 3,79729e-04 |
 
-Les États-Unis sont donc au centre de Wikipédia en anglais selon le PageRank de 2018. Le PR fait ressortir des articles liés à de nombreux sujets, comme United States et World War II. Un lien compte davantage si sa source a elle-même un rang élevé et peu de liens sortants. Ce classement mesure donc une position dans le graphe, indépendamment du nombre de consultations.
+Sur Wikipédia en anglais en 2018, *United States* est la page la plus centrale selon le PR. On pourrait chercher à expliquer ce résultat en comptant les liens qui pointent vers elle. Ce décompte serait incomplet. Deux pages qui citent les États-Unis peuvent leur transmettre des parts de rang très différentes, selon leur propre rang et le nombre de liens entre lesquels elles le partagent. La présence de *List of sovereign states* parmi les premiers articles illustre bien ce que mesure le calcul. Une liste peut occuper une place centrale au même titre qu’un pays ou un événement historique. Pour savoir quels articles contribuent le plus au rang des États-Unis, il faudrait examiner les liens entrants de cette page et le poids de chaque contribution.
 
 ### Top 20 du PageRank personnalisé depuis Nantes
 
@@ -83,7 +83,7 @@ Les États-Unis sont donc au centre de Wikipédia en anglais selon le PageRank d
 | 19 | 11188 | French Revolution | 6,37783e-04 |
 | 20 | 26667 | Spain | 5,99416e-04 |
 
-Nantes arrive en tête et représente environ 15,22 % de la somme des rangs. À chaque tour, la téléportation lui attribue déjà 15 % du total. Les liens entrants et les pages sans sortie lui apportent le reste. Les deux places suivantes reviennent aux départements et aux communes de France. La Loire-Atlantique apparaît au sixième rang. On retrouve donc le contexte administratif et géographique de Nantes. En suivant les liens depuis Nantes, on rejoint aussi des articles auxquels renvoient de nombreuses pages du graphe. World War II reste ainsi cinquième et United States huitième.
+La première place de Nantes tient en grande partie à notre choix de départ. À chaque tour, la téléportation lui attribue à elle seule 15 % du rang total. Ce sont donc les autres pages qui nous apprennent le plus sur le graphe. On y trouve à la fois la Loire-Atlantique, qui situe la ville, et les articles sur les communes et les départements de France, qui la replacent dans un cadre administratif plus large. La personnalisation porte aussi au-delà de ce contexte. Au fil des tours, le rang transmis depuis Nantes se propage le long de plusieurs liens successifs. *United States* reste ainsi bien classée en PPR alors que son score est même plus faible qu’en PR. Une place élevée dans le classement personnalisé ne suffit donc pas à établir qu’une page est particulièrement liée à Nantes.
 
 ### Top 20 du ratio PPR/PR
 
@@ -110,7 +110,9 @@ Nantes arrive en tête et représente environ 15,22 % de la somme des rangs. À 
 | 19 | 40827317 | École de design Nantes Atlantique | 4,41728e-08 | 2,31949e-04 | 5250,95 |
 | 20 | 15810211 | Piriac-sur-Mer | 4,32155e-08 | 2,26532e-04 | 5241,91 |
 
-Le ratio fait ressortir les articles dont le score augmente le plus en proportion lorsque la téléportation cible Nantes. Nous retenons les pages de PR positif dont le PPR atteint au moins 1/N, soit environ 7,31 × 10⁻⁸. Ce seuil correspond au score moyen et écarte les pages dont le PPR reste négligeable malgré un rapport élevé dû à un très faible PR. Le Passage Pommeraye, absent du top 20 du PPR, arrive ainsi sixième avec un score multiplié par environ 7 821. Le château des ducs de Bretagne et le palais de la Bourse ressortent également. Ce classement dépend du découpage de Wikipédia en pages. Par exemple, Ile de Nantes et Île de Nantes sont deux entrées distinctes.
+Le Passage Pommeraye permet de comprendre l’intérêt de comparer chaque page à son propre PR. Il reçoit moins de rang depuis Nantes que *United States*, mais ce score représente environ 7 821 fois son rang global. Le PPR brut indique où se concentre le rang depuis Nantes. Le ratio fait ressortir des pages pour lesquelles le choix de Nantes change fortement le résultat, y compris des lieux qui pèsent peu à l’échelle de Wikipédia.
+
+Un PR très faible peut toutefois suffire à produire un grand ratio, même si la page reçoit peu de rang depuis Nantes. Nous retenons donc les pages de PR positif dont le PPR atteint au moins la moyenne, soit 1/N (environ 7,31 × 10⁻⁸). Il faut aussi lire ce classement à l’échelle des articles. *Ile de Nantes* et *Île de Nantes* y occupent deux places parce que le graphe distingue leurs identifiants.
 
 ## Partitionnement et plan Spark
 
@@ -311,7 +313,9 @@ Les scores complets figurent dans les top 20 de [2008](results/2008/1.0/top20.tx
 
 ![Préparation et durée moyenne par itération en 2008 et 2018 à 4 workers](img/performance_2008_2018_1.0.png)
 
-À matériel et nombre de partitions identiques, la préparation depuis Parquet prend 1,94 fois plus de temps en 2018. Hors préparation et initialisation, les 20 tours prennent 2,57 fois plus de temps en PR et 2,68 fois plus en PPR. Chaque tour traite 3,25 fois plus de liens en 2018. Le temps augmente donc moins vite que le nombre de liens sur ces deux essais. Une seule mesure par année ne permet pas d’attribuer cet écart à une étape précise du calcul.
+Ici, les quatre workers et les 96 partitions sont les mêmes pour les deux années. Ce qui change, c’est le graphe à traiter. En 2018, les 20 tours prennent environ 2,6 fois plus de temps pour les deux algorithmes, alors que le nombre de liens a été multiplié par 3,25. Chaque lien produit bien une contribution, mais le temps d’un tour dépend aussi de la façon dont Spark distribue le travail. Avec le même nombre de partitions, le lancement des tâches peut peser proportionnellement moins lourd quand chacune traite plus de liens. En revanche, regrouper les contributions par destination et écrire les rangs de toutes les pages au checkpoint reste nécessaire à chaque tour.
+
+La préparation augmente moins vite que les itérations d’une année à l’autre. Construire et partitionner le graphe est un coût payé une seule fois, alors que le surcoût de chaque tour se répète vingt fois en PR, puis vingt fois en PPR. C’est ce qui rend la réutilisation des liens déjà partitionnés particulièrement intéressante sur le grand graphe. Avec une exécution par année et des durées mesurées pour des étapes entières, nous pouvons comparer ces coûts, mais pas isoler la part du lancement des tâches, des échanges ou des écritures.
 
 ## Reproduction
 
